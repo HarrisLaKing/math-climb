@@ -1,0 +1,14 @@
+{
+  "name": "Math Climb",
+  "short_name": "Math Climb",
+  "description": "Grade 2 adding and subtracting practice (Texas TEKS 2.4). Free, no account, works offline.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FBF8F1",
+  "theme_color": "#FBF8F1",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

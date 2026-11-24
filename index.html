@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF8F1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Math Climb">
+<title>Math Climb · Grade 2 adding and subtracting</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<!--
+  Math Climb, build 1: 2nd-grade math TEKS 2.4 (addition and subtraction).
+  Source: 19 TAC §111.4(b)(4), Mathematics, Grade 2, Adopted 2012 (TEA grade 2 TEKS, revised June 2024, page 8).
+  One self-contained file. Questions are made by code. No account, no ads, no AI service, no network calls.
+  Progress lives in this browser (localStorage) and in the backup file the grown-ups save.
+  No name or personal data is in this file. A name typed on the tablet stays on the tablet
+  and is never put in the backup file.
+-->
+<style>
+:root{
+  --bg:#FBF8F1; --card:#FFFFFF; --ink:#1B2430; --muted:#4A5361; --line:#8A919C;
+  --accent:#1F4E9E; --on-accent:#FFFFFF; --fill:#E8E4DA;
+  --s:20px; --m:28px; --l:56px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-size:var(--s);line-height:1.4}
+body{min-height:100vh;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p,ul,ol{margin:0}
+h1,h2{font-size:var(--m);font-weight:700;line-height:1.25}
+h3{font-size:var(--s);font-weight:700}
+button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
+.screen{display:none;padding:24px;max-width:1200px;margin:0 auto}
+.screen.on{display:block}
+.row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.stack>*+*{margin-top:16px}
+.btn{font-size:var(--m);min-height:76px;padding:12px 28px;border-radius:18px;border:3px solid var(--muted);background:var(--card);font-weight:600}
+.btn.go{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btn.small{font-size:var(--s);min-height:56px;padding:8px 18px;border-radius:14px}
+.btn:active{transform:translateY(2px)}
+.btn[disabled]{opacity:.45}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px}
+.muted{color:var(--muted)}
+.big{font-size:var(--l);font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+.mid{font-size:var(--m)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.tag{border:2px solid var(--muted);border-radius:999px;padding:2px 14px;font-weight:600}
+
+/* map */
+.map{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.stop{display:grid;grid-template-columns:64px 1fr;gap:16px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px 18px}
+.dot{width:64px;height:64px;border-radius:50%;border:3px solid var(--muted);display:flex;align-items:center;justify-content:center;font-size:var(--m);font-weight:700;background:var(--card)}
+.stop.here{border:4px solid var(--accent)}
+.stop.done .dot{background:var(--fill)}
+.stop.locked{border-style:dashed}
+
+/* question */
+.qgrid{display:grid;gap:24px;grid-template-columns:1fr}
+@media (orientation:landscape) and (min-width:900px){ .qgrid{grid-template-columns:1.3fr 1fr} }
+.prompt{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px;min-height:180px}
+.story{font-size:var(--m);line-height:1.4;max-width:34em}
+.slot{display:inline-block;min-width:2.2em;border-bottom:5px solid var(--ink);text-align:center;padding:0 6px}
+.slot.empty::after{content:"?";color:var(--muted)}
+.vert{display:inline-grid;justify-items:end;font-variant-numeric:tabular-nums}
+.vert .rule{width:100%;border-top:5px solid var(--ink);margin:6px 0}
+.vert .slot{border-bottom:none;min-width:0;padding:0}
+.feedback{min-height:40px;font-size:var(--m);font-weight:700}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-content:start}
+.pad button{font-size:var(--m);min-height:84px;border-radius:18px;border:3px solid var(--muted);background:var(--card);font-weight:700}
+.pad .go{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.choices{display:grid;gap:12px;margin-top:16px}
+.choices button{text-align:left;font-size:var(--s);min-height:76px;padding:12px 18px;border-radius:16px;border:3px solid var(--muted);background:var(--card)}
+.choices button.picked{border-width:5px;border-color:var(--ink)}
+.help{border:3px solid var(--ink);border-radius:20px;padding:18px;background:var(--card)}
+.help svg{display:block;max-width:100%;height:auto;margin:10px 0}
+.help ol{padding-left:1.4em}
+.help li+li{margin-top:6px}
+table.pv{border-collapse:collapse;font-variant-numeric:tabular-nums;margin:10px 0}
+table.pv td,table.pv th{border:2px solid var(--line);padding:4px 14px;text-align:right}
+
+/* parent */
+table.rep{border-collapse:collapse;width:100%}
+table.rep th,table.rep td{border-bottom:2px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+.quote{box-shadow:inset 5px 0 0 var(--line);padding-left:18px}
+input[type=text]{font:inherit;font-size:var(--s);padding:10px 14px;border:2px solid var(--muted);border-radius:12px;min-height:56px;width:16em;max-width:100%;background:var(--card);color:var(--ink)}
+.toggle[aria-pressed=true]{border-color:var(--ink);border-width:5px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<section id="home" class="screen on" aria-label="Home">
+  <div class="bar">
+    <h1 id="hello">Math Climb</h1>
+    <span class="muted">Grade 2 · adding and subtracting</span>
+  </div>
+  <div class="stack">
+    <p id="homeMsg" class="mid"></p>
+    <ol id="map" class="map" aria-label="Your climb"></ol>
+    <div class="row">
+      <button id="startBtn" class="btn go">Start</button>
+      <button id="parentBtn" class="btn small">For grown-ups</button>
+    </div>
+  </div>
+</section>
+
+<!-- QUESTION (placement and practice) -->
+<section id="q" class="screen" aria-label="Question">
+  <div class="bar">
+    <button id="homeBtn" class="btn small">Home</button>
+    <span id="qLabel" class="tag"></span>
+    <span id="qCount" class="muted"></span>
+    <button id="readBtn" class="btn small hide">Read it out loud</button>
+  </div>
+  <div class="qgrid">
+    <div class="stack">
+      <div id="prompt" class="prompt" aria-live="polite"></div>
+      <div id="feedback" class="feedback" aria-live="polite"></div>
+      <div id="helpBox" class="help hide" aria-live="polite"></div>
+      <div class="row">
+        <button id="helpBtn" class="btn">Help</button>
+        <button id="likeBtn" class="btn go hide">Try one like it</button>
+        <button id="nextBtn" class="btn go hide">Next</button>
+      </div>
+    </div>
+    <div id="pad" class="pad" aria-label="Number pad">
+      <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+      <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+      <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+      <button data-k="back">Erase</button><button data-k="0">0</button><button data-k="ok" class="go">Check</button>
+    </div>
+  </div>
+</section>
+
+<!-- BIG MOMENT (level up, session end, placement done) -->
+<section id="moment" class="screen" aria-label="Message">
+  <div class="stack" style="max-width:760px">
+    <h2 id="momentTitle"></h2>
+    <p id="momentText" class="mid"></p>
+    <ol id="momentMap" class="map"></ol>
+    <div class="row">
+      <button id="momentGo" class="btn go">Keep going</button>
+      <button id="momentStop" class="btn">Done for today</button>
+    </div>
+  </div>
+</section>
+
+<!-- GROWN-UPS -->
+<section id="parent" class="screen" aria-label="For grown-ups">
+  <div class="bar">
+    <h1>For grown-ups</h1>
+    <button id="parentHome" class="btn small">Back to the climb</button>
+  </div>
+  <div class="stack">
+    <div class="card stack">
+      <h2>Mastery by TEKS code</h2>
+      <p id="placeLine" class="muted"></p>
+      <div style="overflow-x:auto"><table class="rep" id="repTable"></table></div>
+      <p id="weekLine"></p>
+    </div>
+
+    <div class="card stack">
+      <h2>Save progress</h2>
+      <p>Progress lives in this tablet's browser. Clearing the browser or a new tablet would lose it, so save a backup file now and then. The file holds levels and scores only, never a name.</p>
+      <p id="savedLine" class="muted"></p>
+      <div class="row">
+        <button id="saveBtn" class="btn go">Save progress</button>
+        <button id="loadBtn" class="btn">Load a backup</button>
+        <input id="loadFile" type="file" accept=".json,application/json" class="hide">
+      </div>
+      <p id="loadMsg" aria-live="polite"></p>
+    </div>
+
+    <div class="card stack">
+      <h2>Settings</h2>
+      <div class="row"><button id="readToggle" class="btn small toggle" aria-pressed="false">Read-aloud button: off</button>
+        <span class="muted">Shows a button that reads the question with the tablet's own voice.</span></div>
+      <div class="row"><label for="nameIn">Name for the greeting (stays on this tablet):</label>
+        <input id="nameIn" type="text" maxlength="20" autocomplete="off"></div>
+      <div class="row">
+        <button id="replaceBtn" class="btn small">Redo the warm-up quiz</button>
+        <button id="resetBtn" class="btn small">Erase all progress</button>
+      </div>
+      <p id="resetMsg" aria-live="polite"></p>
+    </div>
+
+    <div class="card stack">
+      <h2>How the climb works</h2>
+      <ul class="stack" style="padding-left:1.2em">
+        <li><b>Warm-up quiz first.</b> Four questions per level, getting harder. Three of four right skips the level; two misses stop the quiz there. It never skips the last level.</li>
+        <li><b>Levels go up on a steady record:</b> 8 of the last 10 right on the first try, at least 5 of them at the hardest step, with at least 3 of the right ones on each of two different days.</li>
+        <li><b>Three steps inside each level.</b> 4 of the last 5 right moves up a step.</li>
+        <li><b>Step back:</b> three questions in a row he couldn't get (even with a hint) drops a step and opens help. Already on the first step of a level he skipped in the warm-up? He goes back to that earlier level.</li>
+        <li><b>Review:</b> about 1 question in 4 comes from a level he already passed. Two misses in its last four reviews reopen that level until he gets 4 of 5.</li>
+        <li><b>Help shows before it tells:</b> first miss, a hint; second miss, a worked example with a picture; then "Try one like it". The Help button gives a hint, then an example of a similar problem.</li>
+        <li><b>Sessions</b> aim for about 12 questions or 12 minutes, and stop on a right answer. There's no timer on screen.</li>
+      </ul>
+    </div>
+
+    <div class="card stack">
+      <h2>The standards, word for word</h2>
+      <p class="muted">19 TAC §111.4(b)(4), Mathematics, Grade 2, Adopted 2012. TEA grade 2 TEKS, revised June 2024, page 8.</p>
+      <p class="quote">(4) Number and operations. The student applies mathematical process standards to develop and use strategies and methods for whole number computations in order to solve addition and subtraction problems with efficiency and accuracy. The student is expected to:</p>
+      <div id="teksQuotes" class="stack"></div>
+    </div>
+  </div>
+</section>
+
+<script id="engine">
+/* ===== ENGINE: no DOM in here, so a test can run it on its own. ===== */
+var Engine = (function(){
+  var TEKS = {
+    '2.4(A)': 'recall basic facts to add and subtract within 20 with automaticity;',
+    '2.4(B)': 'add up to four two-digit numbers and subtract two-digit numbers using mental strategies and algorithms based on knowledge of place value and properties of operations;',
+    '2.4(C)': 'solve one-step and multi-step word problems involving addition and subtraction within 1,000 using a variety of strategies based on place value, including algorithms; and',
+    '2.4(D)': 'generate and solve problem situations for a given mathematical number sentence involving addition and subtraction of whole numbers within 1,000.'
+  };
+  var LEVELS = [null,
+    {n:1, code:'2.4(A)', name:'Facts to 20', what:'Add and subtract within 20, fast and sure'},
+    {n:2, code:'2.4(B)', name:'Two-digit numbers', what:'Add up to four two-digit numbers; subtract two-digit numbers'},
+    {n:3, code:'2.4(C)', name:'Story problems', what:'One-step and two-step story problems within 1,000'},
+    {n:4, code:'2.4(D)', name:'Number sentence stories', what:'Pick the story that fits a number sentence, then solve it, within 1,000'}
+  ];
+  var RULES = {
+    placeQs:4, placePass:3, placeMiss:2, placeTiers:[2,2,3,3],
+    window:10, needRight:8, needTop:5, needDays:2, perDay:3,
+    tierWin:5, tierRight:4, missRow:3,
+    reviewShare:0.25, reviewWin:4, reviewMiss:2, reopenWin:5, reopenRight:4,
+    sessionQs:12, sessionMin:12, extraQs:8
+  };
+  var clock = function(){ return new Date(); };
+  function setClock(fn){ clock = fn; }
+  function day(){ var d = clock(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+
+  function newLevel(){ return {status:'locked', tier:1, hist:[], tierHist:[], rev:[], missRow:0, helpOpen:false,
+    tries:0, right:0, revTries:0, revRight:0, hints:0, examples:0, likes:0, stuck:0, last:null, masteredOn:null, dayNote:null}; }
+  function newState(){
+    var s = {v:1, created:day(), placement:null, placing:null, current:1, complete:false, levels:{}, sessions:[], settings:{read:false}, lastSaved:null};
+    for (var i=1;i<=4;i++) s.levels[i] = newLevel();
+    return s;
+  }
+
+  /* ---- placement ---- */
+  function startPlacement(s){
+    for (var i=1;i<=4;i++) s.levels[i] = newLevel();
+    s.current = 1; s.complete = false; s.placement = null;
+    s.placing = {lv:1, n:0, right:0, log:[]};
+  }
+  function placementSpec(s){ var p = s.placing; return {level:p.lv, tier:RULES.placeTiers[p.n], placement:true}; }
+  function placementAnswer(s, ok){
+    var p = s.placing; p.n++; if (ok) p.right++;
+    p.log.push({lv:p.lv, ok:!!ok});
+    var miss = p.n - p.right;
+    if (miss >= RULES.placeMiss) return finishPlacement(s, p.lv, p.right);
+    if (p.n >= RULES.placeQs){
+      if (p.lv === 4) return finishPlacement(s, 4, p.right, true);
+      p.lv++; p.n = 0; p.right = 0; return {done:false, passed:p.lv-1};
+    }
+    return {done:false};
+  }
+  function finishPlacement(s, lv, right, passedAll){
+    for (var i=1;i<lv;i++) s.levels[i].status = 'placed';
+    var L = s.levels[lv]; L.status = 'practicing';
+    L.tier = passedAll ? 3 : (right >= 2 ? 3 : right >= 1 ? 2 : 1);
+    s.current = lv;
+    s.placement = {day:day(), at:lv, log:s.placing.log};
+    s.placing = null;
+    return {done:true, at:lv};
+  }
+
+  /* ---- what comes next ---- */
+  function pick(arr, rng){ return arr[Math.floor(rng()*arr.length)]; }
+  function nextSpec(s, rng){
+    rng = rng || Math.random;
+    if (s.placing) return placementSpec(s);
+    var reopened = [], passed = [];
+    for (var i=1;i<=4;i++){
+      var st = s.levels[i].status;
+      if (st === 'reopened') reopened.push(i);
+      if ((st === 'mastered' || st === 'placed') && (i < s.current || s.complete)) passed.push(i);
+    }
+    if (reopened.length && rng() < 0.5){ var r = pick(reopened, rng); return {level:r, tier:s.levels[r].tier, reopened:true}; }
+    if (s.complete || (passed.length && rng() < RULES.reviewShare)){
+      var v = pick(passed, rng); return {level:v, tier: rng() < 0.5 ? 2 : 3, review:true};
+    }
+    var L = s.levels[s.current];
+    return {level:s.current, tier:L.tier, helpOpen:L.helpOpen};
+  }
+
+  /* ---- record an answer ----
+     ok    = right on the first try with no help (counts toward levels)
+     gotIt = got there in the end without needing the worked example (a miss is !gotIt) */
+  function record(s, spec, ok, gotIt){
+    var ev = [], L = s.levels[spec.level], d = day();
+    L.last = d;
+    if (spec.review){
+      L.revTries++; if (ok) L.revRight++;
+      L.rev.push(!!ok); if (L.rev.length > RULES.reviewWin) L.rev.shift();
+      var rm = L.rev.filter(function(x){return !x;}).length;
+      if (rm >= RULES.reviewMiss){ L.prev = L.status; L.status = 'reopened'; L.tier = 2; L.reHist = []; L.rev = []; ev.push('reopen'); }
+      return ev;
+    }
+    if (spec.reopened){
+      L.tries++; if (ok) L.right++;
+      L.reHist = (L.reHist || []); L.reHist.push(!!ok); if (L.reHist.length > RULES.reopenWin) L.reHist.shift();
+      if (L.reHist.length >= RULES.reopenWin && L.reHist.filter(Boolean).length >= RULES.reopenRight){
+        L.status = L.prev || 'mastered'; L.reHist = []; ev.push('remastered');
+      }
+      return ev;
+    }
+    L.tries++; if (ok) L.right++;
+    L.hist.push({ok:!!ok, t:L.tier, d:d}); if (L.hist.length > 20) L.hist.shift();
+    if (ok) L.helpOpen = false;
+    // step back
+    L.missRow = gotIt ? 0 : L.missRow + 1;
+    if (L.missRow >= RULES.missRow){
+      L.missRow = 0; L.helpOpen = true; L.stuck++; ev.push('helpOpen');
+      if (L.tier > 1){ L.tier--; L.tierHist = []; ev.push('tierDown'); }
+      else if (spec.level > 1 && s.levels[spec.level-1].status === 'placed'){
+        var B = s.levels[spec.level-1]; B.status = 'practicing'; B.tier = 2; B.helpOpen = true;
+        L.status = 'locked'; s.current = spec.level-1; ev.push('stepBack');
+        return ev;
+      }
+    }
+    // step up inside the level
+    L.tierHist.push(!!ok); if (L.tierHist.length > RULES.tierWin) L.tierHist.shift();
+    if (L.tier < 3 && L.tierHist.length >= RULES.tierWin && L.tierHist.filter(Boolean).length >= RULES.tierRight){
+      L.tier++; L.tierHist = []; ev.push('tierUp');
+    }
+    // level up
+    var w = L.hist.slice(-RULES.window);
+    if (w.length >= RULES.window){
+      var right = w.filter(function(h){return h.ok;});
+      var top = w.filter(function(h){return h.t === 3;}).length;
+      var days = {}; right.forEach(function(h){ days[h.d] = (days[h.d] || 0) + 1; });
+      var nDays = Object.keys(days).filter(function(k){ return days[k] >= RULES.perDay; }).length;
+      if (right.length >= RULES.needRight && top >= RULES.needTop){
+        if (nDays >= RULES.needDays){
+          L.status = 'mastered'; L.masteredOn = d; L.helpOpen = false; ev.push('levelUp');
+          if (spec.level < 4){ s.current = spec.level + 1; var N = s.levels[s.current]; if (N.status === 'locked'){ N.status = 'practicing'; N.tier = 1; } }
+          else { s.complete = true; ev.push('complete'); }
+        } else if (L.dayNote !== d && (days[d] || 0) >= RULES.perDay){ L.dayNote = d; ev.push('needDay'); }
+      }
+    }
+    return ev;
+  }
+
+  function noteHelp(s, level, kind){ var L = s.levels[level]; if (kind==='hint') L.hints++; else if (kind==='example') L.examples++; else if (kind==='like') L.likes++; }
+
+  /* ---- sessions ---- */
+  function startSession(s){ var x = {day:day(), start:clock().getTime(), n:0, right:0, target:RULES.sessionQs}; s.sessions.push(x); if (s.sessions.length > 60) s.sessions.shift(); return x; }
+  function sessionTick(s, ok){
+    var x = s.sessions[s.sessions.length-1]; if (!x) return false;
+    x.n++; if (ok) x.right++; x.mins = Math.round((clock().getTime() - x.start)/60000);
+    var due = x.n >= x.target || x.mins >= RULES.sessionMin;
+    return due && ok;   // stop only on a win
+  }
+  function extendSession(s){ var x = s.sessions[s.sessions.length-1]; if (x){ x.target = x.n + RULES.extraQs; x.start = clock().getTime() - 0; } }
+
+  /* ---- question makers ---- */
+  function ri(rng, a, b){ return a + Math.floor(rng()*(b-a+1)); }
+  function digits(n){ return {h:Math.floor(n/100), t:Math.floor(n/10)%10, o:n%10}; }
+
+  function makeFact(rng, tier){
+    var a, b, kind = 'fact';
+    if (tier === 1){
+      if (rng() < 0.5){ a = ri(rng,1,9); b = ri(rng,1,10-a); return {kind:kind, op:'+', nums:[a,b], answer:a+b}; }
+      a = ri(rng,2,10); b = ri(rng,1,a); return {kind:kind, op:'−', nums:[a,b], answer:a-b};
+    }
+    if (tier === 2){
+      if (rng() < 0.5){ a = ri(rng,11,18); b = ri(rng,1,19-a); if ((a%10)+b > 9) b = 9-(a%10) || 1; return {kind:kind, op:'+', nums:[a,b], answer:a+b}; }
+      a = ri(rng,11,19); b = ri(rng,1,a%10 || 1); if (b > a%10) b = a%10; if (b < 1){ a = 15; b = 3; } return {kind:kind, op:'−', nums:[a,b], answer:a-b};
+    }
+    var r = rng();
+    if (r < 0.4){ a = ri(rng,3,9); b = ri(rng,11-a,9); if (b < 2) b = 2; return {kind:kind, op:'+', nums:[a,b], answer:a+b, bridge:true}; }
+    if (r < 0.8){ a = ri(rng,11,18); b = ri(rng,(a%10)+1,9); if (b <= a%10) b = (a%10)+1; if (b > 9){ a = 13; b = 6; } return {kind:kind, op:'−', nums:[a,b], answer:a-b, bridge:true}; }
+    b = ri(rng,3,9); var sum = ri(rng,11,b+9); return {kind:'missing', op:'+', nums:[sum-b,b], total:sum, answer:sum-b};
+  }
+
+  function makeTwoDigit(rng, tier){
+    var a, b;
+    if (tier === 1){
+      var r = rng();
+      if (r < 0.25){ a = ri(rng,10,89); b = ri(rng,1,9-(a%10) || 1); if ((a%10)+b>9) b = 9-(a%10); if (b<1){a=42;b=5;} return {kind:'calc', op:'+', nums:[a,b], answer:a+b}; }
+      if (r < 0.5){ a = ri(rng,10,79); b = 10*ri(rng,1,Math.max(1,Math.floor((99-a)/10))); return {kind:'calc', op:'+', nums:[a,b], answer:a+b}; }
+      if (r < 0.75){ a = ri(rng,21,99); b = ri(rng,1,a%10 || 1); if (b > a%10){ a = 68; b = 5; } return {kind:'calc', op:'−', nums:[a,b], answer:a-b}; }
+      a = ri(rng,30,99); b = 10*ri(rng,1,Math.floor(a/10)-1); return {kind:'calc', op:'−', nums:[a,b], answer:a-b};
+    }
+    if (tier === 2){
+      if (rng() < 0.5){ a = ri(rng,11,79); b = ri(rng,11,99-a); if (b < 10) b = 10+ri(rng,1,9); return {kind:'calc', op:'+', nums:[a,b], answer:a+b}; }
+      a = ri(rng,30,99); b = ri(rng,11,a-10); return {kind:'calc', op:'−', nums:[a,b], answer:a-b};
+    }
+    if (rng() < 0.5){
+      var n = rng() < 0.5 ? 3 : 4, nums = [];
+      for (var i=0;i<n;i++) nums.push(ri(rng,10,99));
+      return {kind:'multi', op:'+', nums:nums, answer:nums.reduce(function(x,y){return x+y;},0)};
+    }
+    a = ri(rng,31,99); var bo = ri(rng,(a%10)+1,9); if (bo > 9 || bo <= a%10){ a = 72; bo = 8; }
+    var bt = ri(rng,1,Math.floor(a/10)-1); b = bt*10 + bo;
+    return {kind:'calc', op:'−', nums:[a,b], answer:a-b, regroup:true};
+  }
+
+  // three-digit numbers within 1,000
+  function threeDigitPair(rng, op, hard){
+    var a, b;
+    if (op === '+'){
+      a = ri(rng,100,700); b = ri(rng,100,999-a);
+      if (!hard){ var da = digits(a), db = digits(b); b = Math.floor(b/100)*100 + Math.min(db.t, 9-da.t)*10 + Math.min(db.o, 9-da.o); if (b < 100) b = 100; if (a+b > 999){ a = 324; b = 152; } }
+      return [a,b];
+    }
+    a = ri(rng,300,999); b = ri(rng,100,a-100);
+    if (!hard){ var ea = digits(a), eb = digits(b); b = eb.h*100 + Math.min(eb.t, ea.t)*10 + Math.min(eb.o, ea.o); if (b < 100) b = 100 + Math.min(ea.o, 5); if (b > a){ a = 675; b = 243; } }
+    return [a,b];
+  }
+
+  var SUBJ = [['the library','books'],['the farm','eggs'],['the bakery','cookies'],['the store','apples'],['the class','stickers'],['the garden','seeds'],['the toy shop','toy cars'],['the school','pencils']];
+  var PAIRS = [['red box','blue box','marbles'],['red team','blue team','points'],['first bus','second bus','riders'],['top shelf','bottom shelf','books']];
+  function cap(x){ return x.charAt(0).toUpperCase() + x.slice(1); }
+  function story(rng, op, a, b, sense){
+    var S = pick(SUBJ, rng), w = S[0], o = S[1];
+    if (op === '+'){
+      sense = sense || (rng() < 0.5 ? 'join' : 'together');
+      if (sense === 'join') return {sense:sense, text: cap(w)+' has '+a+' '+o+'. Then '+w+' gets '+b+' more. How many '+o+' does '+w+' have now?'};
+      var P = pick(PAIRS, rng);
+      return {sense:'together', text:'The '+P[0]+' has '+a+' '+P[2]+'. The '+P[1]+' has '+b+' '+P[2]+'. How many '+P[2]+' are there in all?'};
+    }
+    sense = sense || pick(['away','compare','part'], rng);
+    if (sense === 'away') return {sense:sense, text: cap(w)+' had '+a+' '+o+'. Then '+b+' '+o+' were used up. How many '+o+' are left?'};
+    if (sense === 'compare'){ var Q = pick(PAIRS, rng); return {sense:sense, text:'The '+Q[0]+' has '+a+' '+Q[2]+'. The '+Q[1]+' has '+b+' '+Q[2]+'. How many more '+Q[2]+' does the '+Q[0]+' have?'}; }
+    return {sense:'part', text: cap(w)+' has '+a+' '+o+'. '+b+' of them are in a big bin. The rest are in a small bin. How many are in the small bin?'};
+  }
+
+  function makeWord(rng, tier){
+    var op = rng() < 0.5 ? '+' : '−', a, b, p;
+    if (tier === 1){
+      if (op === '+'){ a = ri(rng,12,68); b = ri(rng,11,99-a); } else { a = ri(rng,40,99); b = ri(rng,11,a-10); }
+    } else if (tier === 2){
+      p = threeDigitPair(rng, op, rng() < 0.6); a = p[0]; b = p[1];
+    } else {
+      // two steps: a + b - c, or a - b - c, or a + b + c
+      var form = pick(['+−','−−','++'], rng), S = pick(SUBJ, rng), w = S[0], o = S[1], c, mid, ans, text, steps;
+      if (form === '+−'){ a = ri(rng,150,500); b = ri(rng,100,999-a); mid = a+b; c = ri(rng,100,mid-50); ans = mid-c;
+        text = cap(w)+' has '+a+' '+o+'. It gets '+b+' more. Then '+c+' '+o+' are used up. How many '+o+' are left?';
+        steps = [[a,'+',b,mid],[mid,'−',c,ans]]; }
+      else if (form === '−−'){ a = ri(rng,500,999); b = ri(rng,100,Math.floor(a/2)); mid = a-b; c = ri(rng,50,mid-50); ans = mid-c;
+        text = cap(w)+' had '+a+' '+o+'. On Monday '+b+' were used up. On Tuesday '+c+' more were used up. How many '+o+' are left?';
+        steps = [[a,'−',b,mid],[mid,'−',c,ans]]; }
+      else { a = ri(rng,100,400); b = ri(rng,100,300); c = ri(rng,50,Math.max(60,999-a-b)); if (a+b+c > 999) c = 999-a-b; mid = a+b; ans = mid+c;
+        text = cap(w)+' has '+a+' '+o+'. It gets '+b+' more on Monday and '+c+' more on Tuesday. How many '+o+' does it have now?';
+        steps = [[a,'+',b,mid],[mid,'+',c,ans]]; }
+      return {kind:'word2', text:text, steps:steps, answer:ans};
+    }
+    var st = story(rng, op, a, b);
+    return {kind:'word', op:op, nums:[a,b], text:st.text, sense:st.sense, answer: op === '+' ? a+b : a-b};
+  }
+
+  function makeSentence(rng, tier){
+    var op = rng() < 0.5 ? '+' : '−', a, b, p;
+    if (tier === 1){ if (op === '+'){ a = ri(rng,12,68); b = ri(rng,11,99-a); } else { a = ri(rng,40,99); b = ri(rng,11,a-10); } }
+    else { p = threeDigitPair(rng, op, tier === 3); a = p[0]; b = p[1]; }
+    var right = story(rng, op, a, b);
+    var other = op === '+' ? '−' : '+';
+    var wrongOp = story(rng, other, Math.max(a,b), Math.min(a,b));
+    var b2 = b + (rng() < 0.5 ? 10 : 100); if (op === '−' && b2 >= a) b2 = Math.max(1, b - 10);
+    var wrongNum = story(rng, op, a, b2);
+    var choices = [{text:right.text, ok:true}, {text:wrongOp.text, ok:false, why:'op'}, {text:wrongNum.text, ok:false, why:'num'}];
+    for (var i=choices.length-1;i>0;i--){ var j = Math.floor(rng()*(i+1)); var t = choices[i]; choices[i] = choices[j]; choices[j] = t; }
+    return {kind:'sentence', op:op, nums:[a,b], choices:choices, sense:right.sense, answer: op === '+' ? a+b : a-b};
+  }
+
+  function make(spec, rng){
+    rng = rng || Math.random;
+    var q, t = spec.tier;
+    if (spec.level === 1) q = makeFact(rng, t);
+    else if (spec.level === 2) q = makeTwoDigit(rng, t);
+    else if (spec.level === 3) q = makeWord(rng, t);
+    else q = makeSentence(rng, t);
+    q.level = spec.level; q.tier = t; q.code = LEVELS[spec.level].code;
+    return q;
+  }
+  function likeIt(q, rng){ // same level, same step, same kind when we can
+    for (var i=0;i<30;i++){ var x = make({level:q.level, tier:q.tier}, rng); if (x.kind === q.kind && (x.op === q.op || !q.op)) return x; }
+    return make({level:q.level, tier:q.tier}, rng);
+  }
+
+  return {TEKS:TEKS, LEVELS:LEVELS, RULES:RULES, setClock:setClock, day:day, newState:newState,
+    startPlacement:startPlacement, placementAnswer:placementAnswer, nextSpec:nextSpec, record:record, noteHelp:noteHelp,
+    startSession:startSession, sessionTick:sessionTick, extendSession:extendSession, make:make, likeIt:likeIt, digits:digits};
+})();
+if (typeof module !== 'undefined') module.exports = Engine;
+</script>
+
+<script id="ui">
+/* ===== UI ===== */
+(function(){
+  var E = Engine, KEY = 'mathClimb.v1', NAME = 'mathClimb.name';
+  var $ = function(id){ return document.getElementById(id); };
+  var S = load();
+  var cur = null;   // the question on screen
+
+  function load(){ try { var x = JSON.parse(localStorage.getItem(KEY)); if (x && x.v === 1 && x.levels) return x; } catch(e){} return E.newState(); }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+  if (navigator.storage && navigator.storage.persist) { try { navigator.storage.persist(); } catch(e){} }
+
+  function show(id){ ['home','q','moment','parent'].forEach(function(s){ $(s).classList.toggle('on', s === id); }); window.scrollTo(0,0); }
+  function esc(t){ return String(t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+  /* ---- read aloud (browser's own voice) ---- */
+  function speakable(t){ return String(t).replace(/−/g,' minus ').replace(/\+/g,' plus ').replace(/=\s*\?/g,' equals what number?').replace(/\?(?=\s*\+)/g,'what number').replace(/=/g,' equals '); }
+  function say(t){ if (!('speechSynthesis' in window)) return; speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(speakable(t)); u.rate = 0.9; u.lang = 'en-US'; speechSynthesis.speak(u); }
+  function applyRead(){ $('readBtn').classList.toggle('hide', !S.settings.read || !('speechSynthesis' in window));
+    $('readToggle').setAttribute('aria-pressed', S.settings.read ? 'true' : 'false');
+    $('readToggle').textContent = 'Read-aloud button: ' + (S.settings.read ? 'on' : 'off'); }
+
+  /* ---- map ---- */
+  function statusWord(i){
+    var L = S.levels[i];
+    if (S.placing) return i === S.placing.lv ? 'Warm-up here' : '';
+    if (!S.placement) return '';
+    if (L.status === 'mastered') return 'Done ✓';
+    if (L.status === 'placed') return 'Skipped ahead ✓';
+    if (L.status === 'reopened') return 'Practice again';
+    if (i === S.current && !S.complete) return 'You are here · step ' + L.tier + ' of 3';
+    return 'Locked';
+  }
+  function drawMap(el){
+    var h = '';
+    for (var i=1;i<=4;i++){
+      var L = S.levels[i], lv = E.LEVELS[i];
+      var cls = (i === S.current && !S.complete && S.placement) ? 'here' : (L.status === 'mastered' || L.status === 'placed') ? 'done' : (L.status === 'locked' ? 'locked' : '');
+      h += '<li class="stop '+cls+'"><span class="dot">'+i+'</span><div><b>'+esc(lv.name)+'</b> · '+lv.code+'<br><span class="muted">'+esc(statusWord(i) || lv.what)+'</span></div></li>';
+    }
+    el.innerHTML = h;
+  }
+  function home(){
+    var nm = localStorage.getItem(NAME);
+    $('hello').textContent = nm ? 'Hi, ' + nm + '!' : 'Math Climb';
+    if (!S.placement){ $('homeMsg').textContent = S.placing ? 'Finish your warm-up quiz.' : 'First, a short warm-up quiz. It gets harder as you go. Missing some is fine: it shows where your climb starts.'; $('startBtn').textContent = S.placing ? 'Keep going' : 'Start the warm-up'; }
+    else if (S.complete){ $('homeMsg').textContent = 'You climbed the whole mountain! Keep your skills sharp with mixed practice.'; $('startBtn').textContent = 'Practice'; }
+    else { $('homeMsg').textContent = 'Level ' + S.current + ': ' + E.LEVELS[S.current].name + '.'; $('startBtn').textContent = 'Start'; }
+    drawMap($('map')); applyRead(); show('home');
+  }
+
+  /* ---- drawing problems ---- */
+  function slotHTML(){ return '<span id="slot" class="slot empty"></span>'; }
+  function vertical(nums, op){
+    var h = '<div class="vert big">';
+    nums.forEach(function(n, i){ h += '<div>' + (i === nums.length-1 ? op + ' ' : '') + n + '</div>'; });
+    return h + '<div class="rule"></div><div>' + slotHTML() + '</div></div>';
+  }
+  function promptText(q){
+    if (q.kind === 'fact' || q.kind === 'calc') return q.nums[0]+' '+q.op+' '+q.nums[1]+' = ?';
+    if (q.kind === 'missing') return '? + '+q.nums[1]+' = '+q.total;
+    if (q.kind === 'multi') return q.nums.join(' + ')+' = ?';
+    if (q.kind === 'word' || q.kind === 'word2') return q.text;
+    if (q.kind === 'sentence'){
+      var s = sentenceText(q);
+      return q.phase === 1 ? 'Which story fits ' + s + '? ' + q.choices.map(function(c,i){ return 'Story '+(i+1)+': '+c.text; }).join(' ') : q.story + ' ' + s;
+    }
+    return '';
+  }
+  function sentenceText(q){ return q.nums[0]+' '+q.op+' '+q.nums[1]+' = ?'; }
+  function drawPrompt(){
+    var q = cur.q, h = '';
+    if (q.kind === 'fact') h = '<div class="big">'+q.nums[0]+' '+q.op+' '+q.nums[1]+' = '+slotHTML()+'</div>';
+    else if (q.kind === 'missing') h = '<div class="big">'+slotHTML()+' + '+q.nums[1]+' = '+q.total+'</div>';
+    else if (q.kind === 'calc' || q.kind === 'multi') h = vertical(q.nums, q.op);
+    else if (q.kind === 'word' || q.kind === 'word2') h = '<p class="story">'+esc(q.text)+'</p><div class="big" style="margin-top:12px">'+slotHTML()+'</div>';
+    else if (q.kind === 'sentence'){
+      if (q.phase === 1){
+        h = '<p class="story">Which story fits this number sentence?</p><div class="big">'+sentenceText(q)+'</div><div class="choices" id="choices">';
+        q.choices.forEach(function(c, i){ h += '<button data-c="'+i+'">Story '+(i+1)+': '+esc(c.text)+'</button>'; });
+        h += '</div>';
+      } else h = '<p class="story">'+esc(q.story)+'</p><div class="big" style="margin-top:12px">'+q.nums[0]+' '+q.op+' '+q.nums[1]+' = '+slotHTML()+'</div>';
+    }
+    $('prompt').innerHTML = h;
+    var ch = $('choices');
+    if (ch) ch.addEventListener('click', function(e){ var b = e.target.closest('button'); if (b) choose(+b.dataset.c); });
+    $('pad').classList.toggle('hide', q.kind === 'sentence' && q.phase === 1);
+    typed('');
+  }
+  function typed(v){ cur.input = v; var s = $('slot'); if (!s) return; s.textContent = v; s.classList.toggle('empty', v === ''); }
+
+  /* ---- pictures ---- */
+  function svgText(x, y, t, anchor){ return '<text x="'+x+'" y="'+y+'" font-size="20" text-anchor="'+(anchor||'middle')+'" fill="#1B2430">'+t+'</text>'; }
+  function numberLine(points, labels){
+    // an open number line, as taught in school: hops evenly spaced, not to scale, so small hops stay readable
+    var sorted = points.slice().sort(function(m,n){ return m-n; }), W = 640, step = (W - 120) / Math.max(1, sorted.length - 1);
+    var x = function(v){ return 60 + sorted.indexOf(v) * step; };
+    var s = '<svg viewBox="0 0 '+W+' 170" width="'+W+'" role="img" aria-label="Number line"><line x1="20" y1="120" x2="'+(W-20)+'" y2="120" stroke="#1B2430" stroke-width="3"/>';
+    points.forEach(function(p){ s += '<line x1="'+x(p)+'" y1="110" x2="'+x(p)+'" y2="130" stroke="#1B2430" stroke-width="3"/>' + svgText(x(p), 158, p); });
+    for (var i=0;i<points.length-1;i++){
+      var x1 = x(points[i]), x2 = x(points[i+1]), mx = (x1+x2)/2, top = 50;
+      s += '<path d="M'+x1+' 116 Q'+mx+' '+top+' '+x2+' 116" fill="none" stroke="#1B2430" stroke-width="3"/>';
+      s += '<path d="M'+(x2 + (x2 > x1 ? -10 : 10))+' 106 L'+x2+' 116 L'+(x2 + (x2 > x1 ? -12 : 12))+' 120" fill="none" stroke="#1B2430" stroke-width="3"/>';
+      s += svgText(mx, top + 8, labels[i]);
+    }
+    return s + '</svg>';
+  }
+  function blocks(n, label){ // tens rods and ones cubes for a number under 100
+    var t = Math.floor(n/10), o = n % 10, W = Math.max(150, t*26 + (o ? 60 : 0) + 20), s = '';
+    for (var i=0;i<t;i++){ s += '<rect x="'+(10+i*26)+'" y="10" width="18" height="130" fill="#E8E4DA" stroke="#1B2430" stroke-width="2"/>';
+      for (var k=1;k<10;k++) s += '<line x1="'+(10+i*26)+'" y1="'+(10+k*13)+'" x2="'+(28+i*26)+'" y2="'+(10+k*13)+'" stroke="#1B2430" stroke-width="1"/>'; }
+    var ox = 10 + t*26 + 14;
+    for (var j=0;j<o;j++) s += '<rect x="'+(ox + (j%2)*20)+'" y="'+(127 - Math.floor(j/2)*20)+'" width="14" height="14" fill="#E8E4DA" stroke="#1B2430" stroke-width="2"/>';
+    return '<svg viewBox="0 0 '+W+' 180" width="'+W+'" role="img" aria-label="'+t+' tens and '+o+' ones">'+s+svgText(W/2, 172, label || (t+' tens, '+o+' ones'))+'</svg>';
+  }
+  function pvTable(nums, op){
+    var h = '<table class="pv"><tr><th></th><th>hundreds</th><th>tens</th><th>ones</th></tr>';
+    nums.forEach(function(n, i){ var d = E.digits(n); h += '<tr><td>'+(i ? op : '')+'</td><td>'+(n>=100?d.h:'')+'</td><td>'+(n>=10?d.t:'')+'</td><td>'+d.o+'</td></tr>'; });
+    return h + '</table>';
+  }
+
+  /* ---- worked examples ---- */
+  function explainFact(q){
+    var a = q.nums[0], b = q.nums[1], st = [], pic;
+    if (q.kind === 'missing'){
+      var s = q.total;
+      st.push('Think: '+b+' plus what number makes '+s+'? Count up from '+b+' to '+s+'.');
+      if (b < 10 && s > 10){ pic = numberLine([b,10,s], ['+'+(10-b),'+'+(s-10)]); st.push(b+' up to 10 is '+(10-b)+'. 10 up to '+s+' is '+(s-10)+'.'); st.push((10-b)+' + '+(s-10)+' = '+q.answer+'.'); }
+      else { pic = numberLine([b,s], ['+'+q.answer]); st.push('From '+b+' to '+s+' is '+q.answer+'.'); }
+      st.push('So '+q.answer+' + '+b+' = '+s+'.');
+    } else if (q.op === '+'){
+      var big = Math.max(a,b), small = Math.min(a,b);
+      if (big < 10 && big + small > 10){ var need = 10 - big, rest = small - need;
+        pic = numberLine([big,10,big+small], ['+'+need,'+'+rest]);
+        st.push('Start at the bigger number, '+big+'.'); st.push('Make a ten: '+big+' + '+need+' = 10.'); st.push(small+' is '+need+' and '+rest+'. Add the '+rest+' that is left: 10 + '+rest+' = '+(big+small)+'.');
+      } else { pic = numberLine([big, big+small], ['+'+small]); st.push('Start at '+big+' and count on '+small+'.'); }
+      st.push(a+' + '+b+' = '+q.answer+'.');
+    } else {
+      if (a > 10 && b > a - 10){ var first = a - 10, rest2 = b - first;
+        pic = numberLine([a,10,q.answer], ['−'+first,'−'+rest2]);
+        st.push('Take away '+first+' first to get to 10: '+a+' − '+first+' = 10.'); st.push(b+' is '+first+' and '+rest2+'. Take away the '+rest2+' that is left: 10 − '+rest2+' = '+q.answer+'.');
+      } else { pic = numberLine([q.answer, a].reverse(), ['−'+b]); st.push('Start at '+a+' and count back '+b+'.'); }
+      st.push(a+' − '+b+' = '+q.answer+'.');
+    }
+    return {pic:pic, steps:st};
+  }
+  function explainAdd(nums){
+    var st = [], pic = '', sum = nums.reduce(function(x,y){return x+y;},0);
+    var H = nums.map(function(n){ return Math.floor(n/100)*100; }), T = nums.map(function(n){ return Math.floor(n/10)%10*10; }), O = nums.map(function(n){ return n%10; });
+    var hs = H.reduce(function(x,y){return x+y;},0), ts = T.reduce(function(x,y){return x+y;},0), os = O.reduce(function(x,y){return x+y;},0);
+    if (nums.length === 2 && nums[0] < 100 && nums[1] < 100) pic = blocks(nums[0]) + blocks(nums[1]);
+    else pic = pvTable(nums, '+');
+    if (hs) st.push('Add the hundreds: '+H.join(' + ')+' = '+hs+'.');
+    st.push('Add the tens: '+T.join(' + ')+' = '+ts+'.');
+    st.push('Add the ones: '+O.join(' + ')+' = '+os+'.' + (os > 9 ? ' That is more than 9, so '+os+' ones = '+Math.floor(os/10)+' ten'+(os>=20?'s':'')+' and '+(os%10)+' ones.' : ''));
+    st.push('Put them together: '+[hs,ts,os].filter(Boolean).join(' + ')+' = '+sum+'.');
+    return {pic:pic, steps:st};
+  }
+  function explainSub(a, b){
+    var d = E.digits(b), pts = [a], labels = [], st = [], v = a;
+    [[d.h*100,'hundreds'],[d.t*10,'tens'],[d.o,'ones']].forEach(function(p){ if (p[0]){ st.push('Take away the '+p[1]+': '+v+' − '+p[0]+' = '+(v-p[0])+'.'); v -= p[0]; pts.push(v); labels.push('−'+p[0]); } });
+    var parts = [d.h*100,d.t*10,d.o].filter(Boolean);
+    if (parts.length > 1) st.unshift('Break '+b+' into '+parts.join(' and ')+'. Hop back one part at a time.');
+    st.push('So '+a+' − '+b+' = '+(a-b)+'.');
+    return {pic:numberLine(pts, labels), steps:st};
+  }
+  var SENSE = {
+    join:'More are added, so the amount gets bigger. Add.',
+    together:'Two groups are put together. Add.',
+    away:'Some are used up, so the amount gets smaller. Subtract.',
+    compare:'We compare two amounts. Subtract the smaller from the bigger.',
+    part:'We know the whole and one part. Subtract to find the other part.'
+  };
+  function explainCalc(a, op, b){ return op === '+' ? explainAdd([a,b]) : explainSub(a,b); }
+  function explain(q){
+    var parts = [], ex;
+    if (q.kind === 'fact' || q.kind === 'missing'){ ex = explainFact(q); parts.push(ex); }
+    else if (q.kind === 'calc'){ parts.push(explainCalc(q.nums[0], q.op, q.nums[1])); }
+    else if (q.kind === 'multi'){ parts.push(explainAdd(q.nums)); }
+    else if (q.kind === 'word'){ ex = explainCalc(q.nums[0], q.op, q.nums[1]); ex.steps.unshift(SENSE[q.sense] + ' Number sentence: '+q.nums[0]+' '+q.op+' '+q.nums[1]+' = ?'); parts.push(ex); }
+    else if (q.kind === 'word2'){
+      q.steps.forEach(function(s, i){ var e = explainCalc(s[0], s[1], s[2]); e.steps.unshift('Step '+(i+1)+': '+s[0]+' '+s[1]+' '+s[2]+' = ?'); parts.push(e); });
+      parts[parts.length-1].steps.push('The answer is '+q.answer+'.');
+    }
+    else if (q.kind === 'sentence'){
+      var good = q.choices.filter(function(c){return c.ok;})[0];
+      ex = explainCalc(q.nums[0], q.op, q.nums[1]);
+      ex.steps.unshift('The story that fits is: "'+good.text+'" ' + SENSE[q.sense] + ' It uses '+q.nums[0]+' and '+q.nums[1]+'.');
+      parts.push(ex);
+    }
+    var h = '';
+    parts.forEach(function(p){ h += p.pic + '<ol>' + p.steps.map(function(s){ return '<li>'+esc(s)+'</li>'; }).join('') + '</ol>'; });
+    return h;
+  }
+  function hint(q){
+    var a = q.nums ? q.nums[0] : 0, b = q.nums ? q.nums[1] : 0;
+    if (q.kind === 'missing') return 'Think: '+b+' plus what number makes '+q.total+'? Count up from '+b+'.';
+    if (q.kind === 'fact'){
+      if (q.op === '+'){ var big = Math.max(a,b), sm = Math.min(a,b); return (big < 10 && big + sm > 10) ? 'Make a ten first. '+big+' needs '+(10-big)+' more to make 10.' : 'Start at '+big+' and count on '+sm+'.'; }
+      return (a > 10 && b > a-10) ? 'Take away '+(a-10)+' first to get to 10. Then take away the rest.' : 'Start at '+a+' and count back '+b+'. Or count up from '+b+' to '+a+'.';
+    }
+    if (q.kind === 'multi') return 'Add all the tens. Then add all the ones. Then put them together.';
+    if (q.kind === 'calc') return q.op === '+' ? 'Add the tens, then the ones. If the ones make more than 9, trade 10 ones for 1 ten.' : 'Take away the tens first, then the ones. Or count up from '+b+' to '+a+'.';
+    if (q.kind === 'word') return 'What is happening in the story? Does the amount get bigger or smaller? Find the two numbers.';
+    if (q.kind === 'word2') return 'This story has two steps. Work out the first change. Then do the second change to that answer.';
+    if (q.kind === 'sentence') return q.phase === 1 ? 'Look at the sign and the numbers. + means putting together or getting more. − means some are used up, or comparing. The story must use '+a+' and '+b+'.' : (q.op === '+' ? 'Add the hundreds, the tens, then the ones.' : 'Take away the hundreds, then the tens, then the ones.');
+    return '';
+  }
+
+  /* ---- question flow ---- */
+  function label(spec){ var lv = E.LEVELS[spec.level]; return (spec.placement ? 'Warm-up · ' : spec.review ? 'Review · ' : '') + 'Level '+spec.level+' · '+lv.code; }
+  function ask(spec, q){
+    q = q || E.make(spec);
+    if (q.kind === 'sentence') q.phase = 1;
+    cur = {spec:spec, q:q, tries:0, clean:true, helped:false, example:false, done:false, helpStep:0};
+    $('qLabel').textContent = label(spec);
+    var x = S.sessions[S.sessions.length-1];
+    $('qCount').textContent = spec.placement ? 'Question '+(S.placing.n+1)+' of 4 at this level' : (x ? 'Today: '+x.right+' right' : '');
+    $('feedback').textContent = ''; $('helpBox').classList.add('hide'); $('helpBox').innerHTML = '';
+    $('nextBtn').classList.add('hide'); $('likeBtn').classList.add('hide');
+    $('helpBtn').classList.toggle('hide', !!spec.placement);
+    drawPrompt();
+    if (spec.helpOpen && !spec.placement){ showHelp('Tip: ' + hint(q), false); }
+    show('q');
+  }
+  function showHelp(html, isHTML){ var b = $('helpBox'); b.innerHTML = isHTML ? html : '<p>'+esc(html)+'</p>'; b.classList.remove('hide'); }
+  function choose(i){
+    if (cur.done) return;
+    var q = cur.q, c = q.choices[i];
+    Array.prototype.forEach.call($('choices').children, function(b, k){ b.classList.toggle('picked', k === i); });
+    if (c.ok){ q.story = c.text; q.phase = 2; $('feedback').textContent = 'Yes ✓ That story fits. Now solve it.'; setTimeout(function(){ var f = $('feedback').textContent; drawPrompt(); $('feedback').textContent = f; }, 600); return; }
+    wrong();
+  }
+  function check(){
+    if (cur.done || cur.input === '') return;
+    var q = cur.q, v = parseInt(cur.input, 10);
+    if (v === q.answer) right(); else wrong();
+  }
+  function right(){
+    var q = cur.q;
+    if (cur.spec.placement){ finishPlacementQ(cur.tries === 0); return; }
+    cur.done = true;
+    var ok = cur.tries === 0 && cur.clean;
+    $('feedback').textContent = ok ? 'Yes! ✓ ' + q.answer + ' is right.' : 'Yes ✓ You got it. ' + q.answer + ' is right.';
+    finish(ok, true);
+  }
+  function wrong(){
+    var q = cur.q;
+    cur.tries++; cur.clean = false;
+    if (cur.spec.placement){ finishPlacementQ(false); return; }
+    if (cur.tries === 1){
+      E.noteHelp(S, q.level, 'hint');
+      $('feedback').textContent = 'Not yet. Here is a hint.';
+      showHelp(hint(q), false); typed('');
+    } else {
+      E.noteHelp(S, q.level, 'example');
+      cur.done = true; cur.example = true;
+      $('feedback').textContent = 'Let\'s work it out together.';
+      showHelp('<h3>How to solve it</h3>' + explain(q), true);
+      if (!(q.kind === 'sentence' && q.phase === 1)) typed(String(q.answer));
+      finish(false, false);
+    }
+  }
+  function finish(ok, gotIt){
+    var ev = E.record(S, cur.spec, ok, gotIt);
+    var stop = E.sessionTick(S, ok);
+    save();
+    cur.events = ev; cur.stop = stop;
+    $('pad').classList.add('hide');
+    if (!gotIt){ $('likeBtn').classList.remove('hide'); $('nextBtn').classList.add('hide'); }
+    else $('nextBtn').classList.remove('hide');
+    $('helpBtn').classList.add('hide');
+  }
+  function after(){
+    var ev = cur.events || [];
+    if (ev.indexOf('complete') >= 0) return moment('You reached the top! ✓', 'You finished every level of grade 2 adding and subtracting (TEKS 2.4). Grade 3 is the next climb.', true);
+    if (ev.indexOf('levelUp') >= 0) return moment('Level up! ✓', 'You passed Level '+cur.spec.level+'. Now you are on Level '+S.current+': '+E.LEVELS[S.current].name+'.', true);
+    if (ev.indexOf('stepBack') >= 0) return moment('Let\'s build a strong base', 'We\'ll practice Level '+S.current+': '+E.LEVELS[S.current].name+' for a bit, then climb back up.', true);
+    if (ev.indexOf('needDay') >= 0) return moment('Almost there!', 'You did great on Level '+cur.spec.level+' today. Come back on another day and do it again to pass the level.', true);
+    if (cur.stop){ var x = S.sessions[S.sessions.length-1]; return moment('Great place to stop ✓', 'You got '+x.right+' right today. See you next time!', true); }
+    next();
+  }
+  function next(){ ask(E.nextSpec(S)); }
+
+  function finishPlacementQ(ok){
+    cur.done = true;
+    $('feedback').textContent = ok ? 'Got it ✓' : 'OK, next one.';
+    var r = E.placementAnswer(S, ok); save();
+    $('pad').classList.add('hide');
+    setTimeout(function(){
+      if (r.done){ moment('Warm-up done ✓', 'Your climb starts at Level '+r.at+': '+E.LEVELS[r.at].name+'.' + (r.at > 1 ? ' You skipped ahead past '+(r.at-1)+' level'+(r.at > 2 ? 's' : '')+'!' : ''), false); }
+      else ask(E.nextSpec(S));
+    }, 900);
+  }
+  function moment(title, text, canStop){
+    $('momentTitle').textContent = title; $('momentText').textContent = text; drawMap($('momentMap'));
+    $('momentStop').classList.toggle('hide', !canStop);
+    $('momentGo').textContent = canStop ? 'Keep going' : 'Start climbing';
+    show('moment');
+  }
+
+  /* ---- events ---- */
+  $('startBtn').onclick = function(){
+    if (!S.placement){ if (!S.placing) E.startPlacement(S); save(); return ask(E.nextSpec(S)); }
+    E.startSession(S); save(); next();
+  };
+  $('momentGo').onclick = function(){
+    if (cur && cur.stop){ E.extendSession(S); cur.stop = false; }
+    if (S.placement && !(S.sessions.length && S.sessions[S.sessions.length-1].day === E.day())) E.startSession(S);
+    save(); next();
+  };
+  $('momentStop').onclick = home;
+  $('homeBtn').onclick = function(){ if ('speechSynthesis' in window) speechSynthesis.cancel(); home(); };
+  $('nextBtn').onclick = after;
+  $('likeBtn').onclick = function(){
+    E.noteHelp(S, cur.q.level, 'like'); save(); var c = cur, ev = c.events || [];
+    if (['levelUp','stepBack','complete','needDay'].some(function(x){ return ev.indexOf(x) >= 0; })){ after(); return; }
+    var spec = c.spec, q = c.q;
+    if (!spec.review && !spec.reopened){ var L = S.levels[q.level]; spec = {level:q.level, tier:L.tier, helpOpen:L.helpOpen}; q = {level:q.level, tier:L.tier, kind:q.kind, op:q.op}; }
+    ask(spec, E.likeIt(q)); $('feedback').textContent = 'Here\'s one like it. You can do it.';
+  };
+  $('helpBtn').onclick = function(){
+    var q = cur.q; cur.clean = false; cur.helpStep++;
+    if (cur.helpStep === 1){ E.noteHelp(S, q.level, 'hint'); showHelp(hint(q), false); }
+    else { E.noteHelp(S, q.level, 'example'); var o = E.likeIt(q); if (o.kind === 'sentence') o.phase = 1;
+      showHelp('<h3>Here is one like it, worked out</h3><p class="mid">'+esc(o.kind === 'sentence' ? 'Number sentence: '+sentenceText(o) : promptText(o))+'</p>' + explain(o) + '<p>Now try yours the same way.</p>', true); $('helpBtn').classList.add('hide'); }
+    save();
+  };
+  $('readBtn').onclick = function(){ var t = promptText(cur.q); var hb = $('helpBox'); if (!hb.classList.contains('hide')) t += '. ' + hb.innerText; say(t); };
+  $('pad').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b || !cur || cur.done) return;
+    var k = b.dataset.k;
+    if (k === 'back') typed(cur.input.slice(0,-1));
+    else if (k === 'ok') check();
+    else if (cur.input.length < 4) typed((cur.input === '0' ? '' : cur.input) + k);
+  });
+  document.addEventListener('keydown', function(e){
+    if (!$('q').classList.contains('on') || !cur) return;
+    if (cur.done && e.key === 'Enter'){ if (!$('nextBtn').classList.contains('hide')) $('nextBtn').click(); else if (!$('likeBtn').classList.contains('hide')) $('likeBtn').click(); return; }
+    if (cur.done) return;
+    if (/^[0-9]$/.test(e.key) && cur.input.length < 4) typed((cur.input === '0' ? '' : cur.input) + e.key);
+    else if (e.key === 'Backspace') typed(cur.input.slice(0,-1));
+    else if (e.key === 'Enter') check();
+  });
+
+  /* ---- grown-ups page ---- */
+  var STATUS = {locked:'Not started', practicing:'Practicing', mastered:'Mastered', placed:'Skipped in warm-up', reopened:'Slipping: practicing again'};
+  function parent(){
+    var h = '<tr><th>TEKS</th><th>Skill</th><th>Status</th><th>Last 10 (first try)</th><th>Tries · review</th><th>Help used</th><th>Last practiced</th></tr>';
+    for (var i=1;i<=4;i++){
+      var L = S.levels[i], lv = E.LEVELS[i], w = L.hist.slice(-10), r = w.filter(function(x){return x.ok;}).length;
+      var st = STATUS[L.status] + (L.status === 'practicing' ? ', step '+L.tier+' of 3' : '') + (L.status === 'mastered' && L.masteredOn ? ' ('+L.masteredOn+')' : '');
+      if (L.stuck >= 2 && L.status === 'practicing') st += '. Stuck '+L.stuck+' times: worth sitting with him';
+      h += '<tr><td><b>'+lv.code+'</b></td><td>'+esc(lv.what)+'</td><td>'+esc(st)+'</td><td>'+(w.length ? r+' of '+w.length : '–')+'</td><td>'+L.tries+' · '+(L.revTries ? L.revRight+' of '+L.revTries : '–')+'</td><td>'+L.hints+' hints, '+L.examples+' examples</td><td>'+(L.last || '–')+'</td></tr>';
+    }
+    $('repTable').innerHTML = h;
+    $('placeLine').textContent = S.placement ? 'Warm-up quiz on '+S.placement.day+': started at Level '+S.placement.at+' ('+E.LEVELS[S.placement.at].code+'), '+S.placement.log.filter(function(x){return x.ok;}).length+' of '+S.placement.log.length+' right.' : 'Warm-up quiz not taken yet.';
+    var since = new Date(Date.now() - 7*864e5), wk = S.sessions.filter(function(x){ return new Date(x.day+'T12:00') >= since; });
+    $('weekLine').textContent = 'Last 7 days: ' + (wk.length ? wk.length+' sessions, '+wk.reduce(function(a,x){return a+x.n;},0)+' questions, '+wk.reduce(function(a,x){return a+x.right;},0)+' right on the first try.' : 'no sessions yet.');
+    var ago = S.lastSaved ? Math.floor((Date.now() - new Date(S.lastSaved+'T12:00'))/864e5) : null;
+    $('savedLine').textContent = S.lastSaved ? 'Last saved: '+S.lastSaved+(ago > 7 ? '. Over a week ago: time to save again.' : '.') : 'Not saved yet.';
+    var qh = ''; Object.keys(E.TEKS).forEach(function(k){ qh += '<p class="quote"><b>'+k+'</b> '+esc(E.TEKS[k])+'</p>'; });
+    $('teksQuotes').innerHTML = qh;
+    $('nameIn').value = localStorage.getItem(NAME) || '';
+    applyRead(); $('loadMsg').textContent = ''; $('resetMsg').textContent = ''; armed = null;
+    show('parent');
+  }
+  $('parentBtn').onclick = parent;
+  $('parentHome').onclick = home;
+  $('readToggle').onclick = function(){ S.settings.read = !S.settings.read; save(); applyRead(); };
+  $('nameIn').oninput = function(){ var v = this.value.trim(); if (v) localStorage.setItem(NAME, v); else localStorage.removeItem(NAME); };
+  $('saveBtn').onclick = function(){
+    S.lastSaved = E.day(); save();
+    var blob = new Blob([JSON.stringify({app:'math-climb', saved:S.lastSaved, state:S}, null, 1)], {type:'application/json'});
+    var fname = 'math-climb-progress-'+S.lastSaved+'.json';
+    var file = (typeof File === 'function') ? new File([blob], fname, {type:'application/json'}) : null;
+    if (file && navigator.canShare && navigator.canShare({files:[file]})){ navigator.share({files:[file], title:'Math Climb progress'}).catch(function(){}); }
+    else { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+    parent();
+  };
+  $('loadBtn').onclick = function(){ $('loadFile').click(); };
+  $('loadFile').onchange = function(){
+    var f = this.files[0]; if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function(){ try { var x = JSON.parse(rd.result); if (!x || x.app !== 'math-climb' || !x.state || x.state.v !== 1 || !x.state.levels) throw 0;
+        S = x.state; save(); parent(); $('loadMsg').textContent = 'Loaded the backup from '+x.saved+' ✓'; }
+      catch(e){ $('loadMsg').textContent = 'That file is not a Math Climb backup. Nothing was changed.'; } };
+    rd.readAsText(f); this.value = '';
+  };
+  var armed = null;
+  function twoTap(id, msg, act){ if (armed !== id){ armed = id; $('resetMsg').textContent = msg; return; } armed = null; act(); }
+  $('replaceBtn').onclick = function(){ twoTap('re', 'Tap "Redo the warm-up quiz" again to restart from the quiz. Levels reset.', function(){ var keep = S.settings, ls = S.lastSaved; S = E.newState(); S.settings = keep; S.lastSaved = ls; save(); home(); }); };
+  $('resetBtn').onclick = function(){ twoTap('rs', 'Tap "Erase all progress" again to erase everything on this tablet. Save a backup first if you may want it.', function(){ S = E.newState(); save(); home(); }); };
+
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function(){});
+  window.MathClimb = {state:function(){ return S; }, question:function(){ return cur; }};  // read-only peeks for testing
+  home();
+})();
+</script>
+</body>
+</html>
