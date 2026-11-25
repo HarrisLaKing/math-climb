@@ -1,7 +1,7 @@
 {
   "name": "Math Climb",
   "short_name": "Math Climb",
-  "description": "Grade 2 adding and subtracting practice (Texas TEKS 2.4). Free, no account, works offline.",
+  "description": "Grade 2 math practice on a skill map (Texas TEKS). Free, no account, works offline.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
