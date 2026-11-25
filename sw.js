@@ -1,6 +1,6 @@
 // Keeps Math Climb working offline after the first visit. Network first, so an update shows
 // up the next time the tablet is online; the saved copy is used when it is not.
-const CACHE = 'math-climb-v2';
+const CACHE = 'math-climb-v3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {

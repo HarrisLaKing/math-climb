@@ -224,7 +224,7 @@ input[type=text]{font:inherit;font-size:var(--s);padding:10px 14px;border:2px so
 
     <div class="card stack">
       <h2>The standards, word for word</h2>
-      <p class="muted">19 TAC §111.4(b)(2)-(11), Mathematics, Grade 2, Adopted 2012. TEA grade 2 TEKS, revised June 2024, pages 8-9. Only the strands built so far are listed.</p>
+      <p class="muted">19 TAC §111.4(b)(2)-(11), Mathematics, Grade 2, Adopted 2012. TEA grade 2 TEKS, revised June 2024, pages 8-9.</p>
       <div id="teksQuotes" class="stack"></div>
     </div>
   </div>
@@ -556,6 +556,428 @@ var Engine = (function(){
     return q;
   }
 
+  /* ---- 2.6 equal groups ---- */
+  var GROUPS = [['plates','cookies'],['bags','apples'],['boxes','crayons'],['vases','flowers'],['nests','eggs'],['tables','kids']];
+  function grpMult(rng, tier){
+    var g = ri(rng,2,tier === 1 ? 4 : 5), k = ri(rng,2,tier === 1 ? 5 : 6), G = pick(GROUPS, rng), pic = {type:'groups', groups:Array.apply(null, Array(g)).map(function(){ return k; })};
+    var add = Array.apply(null, Array(g)).map(function(){ return k; }).join(' + ');
+    var steps = ['There are '+g+' groups with '+k+' in each group.', 'Add '+k+' once for each group: '+add+' = '+g*k+'.', g+' groups of '+k+' is '+g*k+' in all.'];
+    if (tier === 1) return numQ({sub:'groupsPic', code:'2.6(A)', text:'How many dots in all?', show:add+' = ?', showSize:'m', pic:pic, answer:g*k, g:g, k:k, hint:'Count by '+k+'s, once for each group.', steps:steps});
+    if (tier === 2) return numQ({sub:'groupsStory', code:'2.6(A)', text:'There are '+g+' '+G[0]+'. Each one has '+k+' '+G[1]+'. How many '+G[1]+' are there in all?', pic:pic, answer:g*k, g:g, k:k, hint:'Add '+k+' for each of the '+g+' '+G[0]+'.', steps:steps});
+    if (g === k) k = k === 6 ? 5 : k + 1;
+    var bad = [{pic:{type:'groups', groups:Array.apply(null, Array(k)).map(function(){ return g; })}, text:k+' groups of '+g, picOnly:true},
+               {pic:{type:'groups', groups:Array.apply(null, Array(g)).map(function(_, i){ return i === 0 ? k + 1 : k; })}, text:'groups that are not equal', picOnly:true}];
+    return choiceQ({rng:rng, sub:'groupsPick', code:'2.6(A)', text:'Which picture shows '+g+' groups of '+k+'?', g:g, k:k, answer:0,
+      hint:'Count the groups first. Then check every group has '+k+'.', steps:[g+' groups of '+k+' means '+g+' circles, each with '+k+' dots.', 'Every group must have the same number.', 'That makes '+g*k+' in all.']},
+      {pic:{type:'groups', groups:Array.apply(null, Array(g)).map(function(){ return k; })}, text:g+' groups of '+k, picOnly:true}, bad);
+  }
+  function grpDiv(rng, tier){
+    var g = ri(rng,2,5), k = ri(rng,2,tier === 1 ? 5 : 6), n = g*k, G = pick(GROUPS, rng);
+    var steps = ['Share '+n+' into '+g+' equal groups.', 'Give one to each group, again and again, until none are left.', 'Each group gets '+k+'. Check: '+Array.apply(null, Array(g)).map(function(){ return k; }).join(' + ')+' = '+n+'.'];
+    var shared = {type:'groups', groups:Array.apply(null, Array(g)).map(function(){ return k; })};
+    if (tier === 1) return numQ({sub:'shareShown', code:'2.6(B)', text:n+' '+G[1]+' are shared equally on '+g+' '+G[0]+'. How many are on each one?', pic:shared, answer:k, n:n, g:g, hint:'Look at one group and count it.', steps:steps});
+    if (tier === 2) return numQ({sub:'share', code:'2.6(B)', text:'Share '+n+' '+G[1]+' equally on '+g+' '+G[0]+'. How many go on each one?', pic:{type:'groups', groups:Array.apply(null, Array(g)).map(function(){ return 0; }), loose:n}, expic:shared, answer:k, n:n, g:g, hint:'Put one on each, then another on each, until all '+n+' are used.', steps:steps});
+    return numQ({sub:'groupsOf', code:'2.6(B)', text:'There are '+n+' '+G[1]+'. You put '+k+' in each group. How many groups can you make?', answer:g, n:n, k:k, expic:shared, hint:'Take away '+k+' at a time. Count how many times.', steps:['Take away '+k+' for each group: '+Array.apply(null, Array(g)).map(function(_, i){ return n - k*(i+1); }).join(', ')+'.', 'That is '+g+' groups of '+k+'.', n+' split into groups of '+k+' makes '+g+' groups.']});
+  }
+
+  /* ---- 2.3 fractions ---- */
+  var FW = {2:['half','halves'], 4:['fourth','fourths'], 8:['eighth','eighths']};
+  function fname(k, n){ return (k === 1 ? 'one' : ONES[k])+' '+(k === 1 ? FW[n][0] : FW[n][1]); }
+  function fracName(rng, tier){
+    var n = pick([2,4,8], rng), shape = pick(['circle','rect','square'], rng);
+    if (tier === 1)
+      return choiceQ({rng:rng, sub:'partName', code:'2.3(A)', text:'The shape is cut into equal parts. What is each part called?', pic:{type:'frac', shape:shape, n:n, k:1}, n:n, answer:0,
+        hint:'Count the equal parts. 2 parts = halves, 4 parts = fourths, 8 parts = eighths.', steps:['There are '+n+' equal parts.', n+' equal parts are called '+FW[n][1]+'.', 'Each part is one '+FW[n][0]+'.']},
+        {text:'one '+FW[n][0], val:n}, [2,4,8].filter(function(x){ return x !== n; }).map(function(x){ return {text:'one '+FW[x][0], val:x}; }));
+    if (tier === 2){ var k = ri(rng,1,n-1);
+      var seen = {}, bad = [[n-k, n], [k, n === 4 ? 8 : 4], [Math.min(k+1, n), n], [Math.max(k-1, 1), n], [1, 2], [1, 8]].filter(function(v){
+        var key = v.join('/'); if (seen[key] || (v[0] === k && v[1] === n)) return false; seen[key] = 1; return true; }).slice(0, 2).map(function(v){ return {text:fname(v[0], v[1]), val:v}; });
+      return choiceQ({rng:rng, sub:'shaded', code:'2.3(A)', text:'How much of the shape is shaded?', pic:{type:'frac', shape:shape, n:n, k:k}, n:n, k:k, answer:0,
+        hint:'Count all the equal parts to name them. Then count the shaded parts.', steps:['There are '+n+' equal parts, so they are '+FW[n][1]+'.', k+' part'+(k > 1 ? 's are' : ' is')+' shaded.', 'So '+fname(k, n)+' is shaded.']},
+        {text:fname(k, n), val:[k, n]}, bad); }
+    var good = {pic:{type:'frac', shape:'rect', n:n, k:0}, text:'equal parts', picOnly:true, val:'equal'};
+    return choiceQ({rng:rng, sub:'example', code:'2.3(D)', text:'Which one shows '+FW[n][1]+'?', n:n, answer:0,
+      hint:FW[n][1].charAt(0).toUpperCase()+FW[n][1].slice(1)+' means '+n+' EQUAL parts. Check the count and that all parts are the same size.',
+      steps:[FW[n][1]+' = '+n+' parts that are all the same size.', 'Parts that are not the same size are not '+FW[n][1]+', even if there are '+n+' of them.']},
+      good, [{pic:{type:'frac', shape:'rect', n:n, k:0, unequal:true}, text:n+' parts that are not equal', picOnly:true, val:'unequal'},
+             {pic:{type:'frac', shape:'rect', n:n === 8 ? 4 : n*2, k:0}, text:(n === 8 ? 4 : n*2)+' equal parts', picOnly:true, val:'other'}]);
+  }
+  function fracSize(rng, tier){
+    var pair = shuffle([2,4,8], rng).slice(0, 2), a = pair[0], b = pair[1], big = Math.min(a, b), shape = pick(['circle','rect'], rng);
+    var steps = ['The more parts a whole is cut into, the smaller each part.', FW[Math.max(a,b)][1]+' cut the whole into '+Math.max(a,b)+' parts; '+FW[big][1]+' into '+big+'.', 'So one '+FW[big][0]+' is bigger than one '+FW[Math.max(a,b)][0]+'.'];
+    if (tier === 1)
+      return choiceQ({rng:rng, sub:'biggerPic', code:'2.3(B)', text:'Same size wholes. Which shaded piece is bigger?', answer:0, hint:'Look at the shaded piece in each one.', steps:steps},
+        {pic:{type:'frac', shape:shape, n:big, k:1}, text:'one '+FW[big][0], val:big}, [{pic:{type:'frac', shape:shape, n:Math.max(a,b), k:1}, text:'one '+FW[Math.max(a,b)][0], val:Math.max(a,b)}]);
+    if (tier === 2){ var thing = pick(['pizza','sandwich','pie','granola bar'], rng);
+      return choiceQ({rng:rng, sub:'biggerWords', code:'2.3(B)', text:'Two '+thing+'s are the same size. One is cut into '+FW[a][1]+', the other into '+FW[b][1]+'. Which piece is bigger?', answer:0, expic:{type:'frac', shape:shape, n:big, k:1}, hint:'More parts means smaller parts.', steps:steps},
+        {text:'one '+FW[big][0], val:big}, [{text:'one '+FW[Math.max(a,b)][0], val:Math.max(a,b)}], true); }
+    var up = rng() < 0.5, ord = up ? [8,4,2] : [2,4,8], label = function(l){ return l.map(function(x){ return FW[x][1]; }).join(', '); };
+    var perms = [[2,4,8],[2,8,4],[4,2,8],[4,8,2],[8,2,4],[8,4,2]].filter(function(l){ return l.join() !== ord.join(); });
+    return choiceQ({rng:rng, sub:'sizeOrder', code:'2.3(B)', text:'Same size wholes. Which list goes from the '+(up ? 'smallest piece to the biggest' : 'biggest piece to the smallest')+'?', order:up ? 'up' : 'down', answer:0,
+      hint:'Halves are the biggest pieces. Eighths are the smallest.', steps:['Halves: 2 parts. Fourths: 4 parts. Eighths: 8 parts.', 'More parts means smaller pieces.', (up ? 'Smallest to biggest: ' : 'Biggest to smallest: ')+label(ord)+'.']},
+      {text:label(ord), val:ord}, shuffle(perms, rng).slice(0, 2).map(function(l){ return {text:label(l), val:l}; }));
+  }
+  function fracWhole(rng, tier){
+    var n = pick([2,4,8], rng), shape = pick(['circle','rect'], rng);
+    if (tier === 1) return numQ({sub:'partsInWhole', code:'2.3(C)', text:'How many '+FW[n][1]+' make one whole?', pic:{type:'frac', shape:shape, n:n, k:n}, answer:n, n:n,
+      hint:'Count the equal parts in one whole.', steps:['One whole cut into '+FW[n][1]+' has '+n+' equal parts.', n+' '+FW[n][1]+' make one whole.']});
+    var k = ri(rng, n+1, 2*n - 1);
+    if (tier === 2) return numQ({sub:'countBeyond', code:'2.3(C)', text:'Each whole is cut into '+FW[n][1]+'. How many '+FW[n][1]+' are shaded?', pic:{type:'frac', shape:shape, n:n, k:k, wholes:2}, answer:k, n:n, k:k, unit:FW[n][1],
+      hint:'Count the shaded parts in both wholes. Keep counting from the first whole into the second.', steps:['The first whole has '+n+' shaded '+FW[n][1]+'.', 'The second has '+(k-n)+' more.', 'Count on: '+n+' + '+(k-n)+' = '+k+' '+FW[n][1]+'.']});
+    var kk = ri(rng, Math.max(1, n-3), n+3), rel = kk > n ? 'more' : kk < n ? 'less' : 'equal';
+    var C = [{text:'Less than 1 whole', val:'less'}, {text:'Exactly 1 whole', val:'equal'}, {text:'More than 1 whole', val:'more'}];
+    var q = choiceQ({rng:rng, sub:'compareWhole', code:'2.3(C)', text:fname(kk, n).charAt(0).toUpperCase()+fname(kk, n).slice(1)+' is…', show:kk+' '+FW[n][1], showSize:'m', n:n, k:kk, expic:{type:'frac', shape:shape, n:n, k:kk, wholes:kk > n ? 2 : 1}, answer:0,
+      hint:n+' '+FW[n][1]+' make one whole. Is '+kk+' less, the same, or more?', steps:[n+' '+FW[n][1]+' make exactly 1 whole.', kk+' is '+(rel === 'equal' ? 'the same as' : rel+' than')+' '+n+'.', 'So '+fname(kk, n)+' is '+C.filter(function(c){ return c.val === rel; })[0].text.toLowerCase()+'.']},
+      C.filter(function(c){ return c.val === rel; })[0], C.filter(function(c){ return c.val !== rel; }), true);
+    q.choices = C.map(function(c){ return q.choices.filter(function(x){ return x.val === c.val; })[0]; }); q.answer = q.choices.findIndex(function(c){ return c.ok; });
+    return q;
+  }
+
+  /* ---- 2.7 algebraic reasoning ---- */
+  var EO = [{text:'Even', val:'even'}, {text:'Odd', val:'odd'}];
+  function evenOdd(n, o){ var ev = n % 2 === 0; return choiceQ(o, EO[ev ? 0 : 1], [EO[ev ? 1 : 0]], true); }
+  function algEvenOdd(rng, tier){
+    var n = tier === 1 ? ri(rng,2,20) : ri(rng,21,40), pic = {type:'pairs', n:n}, ev = n % 2 === 0;
+    var steps = ['Put the '+n+' dots in pairs: '+Math.floor(n/2)+' pairs'+(ev ? ', and none left over.' : ', and 1 left over.'), ev ? 'Every dot has a partner, so '+n+' is even.' : 'One dot has no partner, so '+n+' is odd.', 'Even numbers end in 0, 2, 4, 6 or 8. Odd numbers end in 1, 3, 5, 7 or 9.'];
+    if (tier < 3) return evenOdd(n, {sub:'evenOdd', code:'2.7(A)', text:'Is the number of dots even or odd?', pic:pic, n:n, hint:'Make pairs. If every dot has a partner, it is even.', steps:steps});
+    return evenOdd(n, {sub:'evenOddNum', code:'2.7(A)', text:'Is '+n+' even or odd?', show:String(n), n:n, expic:pic, hint:'Think of '+n+' things in pairs. Is one left over?', steps:steps});
+  }
+  function algTen(rng, tier){
+    var n, d, more = rng() < 0.5;
+    if (tier === 1){ d = 10; n = more ? ri(rng,10,89) : ri(rng,20,99); }
+    else if (tier === 2){ d = pick([10,100], rng); n = more ? ri(rng,100,1200-d) : ri(rng,100+d,1150); }
+    else { d = pick([10,100], rng);   // crosses a hundred or a thousand
+      if (d === 10){ n = more ? 100*ri(rng,1,11) + 90 + ri(rng,0,9) : 100*ri(rng,1,11) + ri(rng,0,9); }
+      else { n = more ? ri(rng,900,999) : ri(rng,1000,1099); }
+      if (more && n+d > 1200) n -= 100; }
+    var ans = more ? n + d : n - d, place = d === 10 ? 'tens' : 'hundreds';
+    return numQ({sub:'tenMore', code:'2.7(B)', text:'What is '+d+' '+(more ? 'more' : 'less')+' than '+fmt(n)+'?', show:d+' '+(more ? 'more' : 'less')+' than '+fmt(n)+' = ?', showSize:'m', answer:ans, n:n, d:d, more:more,
+      expic:{type:'nline', from:Math.min(n, ans) - d, to:Math.max(n, ans) + d, step:0, labels:[n, ans], hops:[[n, ans, (more ? '+' : '−')+d]]},
+      hint:'Only the '+place+' change'+(d === 10 && digits(n).t === (more ? 9 : 0) ? ' (and here the hundreds change too)' : '')+'. Count '+(more ? 'up' : 'back')+' one '+(d === 10 ? 'ten' : 'hundred')+'.',
+      steps:[fmt(n)+' is '+expanded(n)+'.', (more ? 'Add ' : 'Take away ')+(d === 10 ? '1 ten' : '1 hundred')+': '+fmt(n)+' '+(more ? '+' : '−')+' '+d+' = '+fmt(ans)+'.']});
+  }
+  var UNK_STORIES = [
+    ['birds were on a fence', 'more birds came', 'birds'], ['kids were on the bus', 'more kids got on', 'kids'],
+    ['books were on the shelf', 'more books were put there', 'books'], ['apples were in a basket', 'more apples were added', 'apples']];
+  function algUnknown(rng, tier){
+    var big = tier === 3, a = big ? ri(rng,120,600) : ri(rng,11,60), b = big ? ri(rng,100,999-a) : ri(rng,11,99-a), c = a + b;
+    var form = pick(tier === 2 ? ['start','change','storyStart','storyChange'] : tier === 1 ? ['start','change','sub1','sub2'] : ['start','change','sub1','storyStart','storyChange'], rng);
+    var o = {code:'2.7(C)', a:a, b:b, c:c, hint:'Is the missing number a part or the whole? To find a part, subtract. To find the whole, add.'};
+    function done(sub, show, text, ans, eq, steps){ o.sub = sub; o.text = text; o.show = show; o.answer = ans; o.eq = eq; o.steps = steps; if (show && show.length > 18) o.showSize = 'm'; return numQ(o); }
+    if (form === 'start') return done('unkStart', '? + '+b+' = '+c, 'What number goes in the box?', a, ['?','+',b,c], ['The whole is '+c+'. One part is '+b+'.', 'Missing part: '+c+' − '+b+' = '+a+'.', 'Check: '+a+' + '+b+' = '+c+'.']);
+    if (form === 'change') return done('unkChange', a+' + ? = '+c, 'What number goes in the box?', b, [a,'+','?',c], ['The whole is '+c+'. One part is '+a+'.', 'Missing part: '+c+' − '+a+' = '+b+'.', 'Check: '+a+' + '+b+' = '+c+'.']);
+    if (form === 'sub1') return done('unkSub', c+' − ? = '+a, 'What number goes in the box?', b, [c,'−','?',a], [c+' take away some leaves '+a+'.', 'What was taken away: '+c+' − '+a+' = '+b+'.', 'Check: '+c+' − '+b+' = '+a+'.']);
+    if (form === 'sub2') return done('unkSubStart', '? − '+b+' = '+a, 'What number goes in the box?', c, ['?','−',b,a], ['Something take away '+b+' leaves '+a+'.', 'So it was '+a+' + '+b+' = '+c+'.', 'Check: '+c+' − '+b+' = '+a+'.']);
+    var S = pick(UNK_STORIES, rng);
+    if (form === 'storyStart') return done('unkStoryStart', '', 'Some '+S[0]+'. Then '+b+' '+S[1]+'. Now there are '+c+' '+S[2]+'. How many '+S[2]+' were there at first?', a, ['?','+',b,c], ['Number sentence: ? + '+b+' = '+c+'.', 'The whole is '+c+'. Subtract the part we know: '+c+' − '+b+' = '+a+'.', 'There were '+a+' at first.']);
+    return done('unkStoryChange', '', a+' '+S[0]+'. Then some '+S[1]+'. Now there are '+c+' '+S[2]+'. How many came?', b, [a,'+','?',c], ['Number sentence: '+a+' + ? = '+c+'.', 'Subtract: '+c+' − '+a+' = '+b+'.', b+' came.']);
+  }
+
+  /* ---- 2.5 money ---- */
+  var COIN = {penny:1, nickel:5, dime:10, quarter:25};
+  function coinSum(cs){ return cs.reduce(function(a, c){ return a + COIN[c]; }, 0); }
+  function makeCoins(rng, kinds, maxTotal, mixed){
+    for (var g=0; g<200; g++){
+      var cs = [];
+      kinds.forEach(function(k){ var n = ri(rng, 1, k === 'quarter' ? 3 : k === 'dime' ? 5 : k === 'nickel' ? 4 : 6); for (var i=0;i<n;i++) cs.push(k); });
+      if (coinSum(cs) <= maxTotal && cs.length <= 12){
+        if (mixed) shuffle(cs, rng); else cs.sort(function(a, b){ return COIN[b] - COIN[a]; });
+        return cs;
+      }
+    }
+    return mixed ? ['dime','penny','quarter','nickel'] : ['quarter','dime','nickel','penny'];
+  }
+  function countSteps(cs){
+    var run = 0, parts = [];
+    cs.slice().sort(function(a, b){ return COIN[b] - COIN[a]; }).forEach(function(c){ run += COIN[c]; parts.push(run); });
+    return ['Start with the coins worth the most. Quarter = 25¢, dime = 10¢, nickel = 5¢, penny = 1¢.', 'Count on: '+parts.join(', ')+'.', 'The coins are worth '+run+'¢.'];
+  }
+  function moneyCount(rng, tier){
+    var cs;
+    if (tier === 1) cs = makeCoins(rng, pick([['dime','penny'],['nickel','penny'],['dime','nickel']], rng), 50, false);
+    else if (tier === 2) cs = makeCoins(rng, pick([['quarter','dime','penny'],['quarter','nickel','penny'],['dime','nickel','penny'],['quarter','dime','nickel']], rng), 100, false);
+    else {
+      if (rng() < 0.65) cs = makeCoins(rng, ['quarter','dime','nickel','penny'], 100, true);
+      else {
+        var target = 5*ri(rng,6,20), good = null, bad = [];
+        for (var g=0; g<300 && (!good || bad.length < 2); g++){
+          var t = makeCoins(rng, shuffle(['quarter','dime','nickel','penny'], rng).slice(0, ri(rng,2,3)), 100, true), v = coinSum(t);
+          if (v === target && !good) good = t; else if (v !== target && Math.abs(v - target) <= 20 && bad.length < 2 && bad.every(function(b){ return coinSum(b) !== v; })) bad.push(t);
+        }
+        if (good && bad.length === 2)
+          return choiceQ({rng:rng, sub:'coinsMake', code:'2.5(A)', text:'Which coins make '+target+'¢?', show:target+'¢', target:target, stacked:true, answer:0,
+            hint:'Count each group, starting with the coins worth the most.', steps:countSteps(good).concat(['That group makes '+target+'¢.'])},
+            {pic:{type:'coins', coins:good, small:true}, text:'coins worth '+coinSum(good)+' cents', picOnly:true}, bad.map(function(b){ return {pic:{type:'coins', coins:b, small:true}, text:'coins worth '+coinSum(b)+' cents', picOnly:true}; }));
+        cs = makeCoins(rng, ['quarter','dime','nickel','penny'], 100, true);
+      }
+    }
+    return numQ({sub:'coins', code:'2.5(A)', text:'How much money is this?', pic:{type:'coins', coins:cs}, answer:coinSum(cs), unit:'¢',
+      hint:'Start with the coins worth the most, then count on.', steps:countSteps(cs)});
+  }
+  function cents(v){ return v+'¢'; }
+  function dollars(v){ return '$'+Math.floor(v/100)+'.'+String(v%100).padStart(2,'0'); }
+  function moneyNames(rng, tier){
+    var cs = makeCoins(rng, ['quarter','dime','nickel','penny'], 99, tier === 3), v = coinSum(cs);
+    if (v % 10 === Math.floor(v/10) || v < 10) { cs = ['quarter','dime','nickel','penny','penny']; v = 42; }
+    var swap = (v%10)*10 + Math.floor(v/10);
+    if (tier === 1)
+      return choiceQ({rng:rng, sub:'centSign', code:'2.5(B)', text:'Which shows how much money this is?', pic:{type:'coins', coins:cs}, total:v, answer:0,
+        hint:'Count the coins. Then write the number with the cent sign ¢ after it.', steps:countSteps(cs).concat(['Written with the cent sign: '+cents(v)+'.'])},
+        {text:cents(v)}, [{text:'$'+v}, {text:cents(swap)}]);
+    if (tier === 2)
+      return choiceQ({rng:rng, sub:'dollarSign', code:'2.5(B)', text:'Which shows how much money this is?', pic:{type:'coins', coins:cs}, total:v, answer:0,
+        hint:'Less than one dollar: $0. and then the cents, like $0.35.', steps:countSteps(cs).concat(['With the dollar sign and decimal point: '+dollars(v)+'. The 0 means no whole dollars.'])},
+        {text:dollars(v)}, [{text:'$'+Math.floor(v/10)+'.'+(v%10)+'0'}, {text:dollars(swap)}]);
+    var w = 5*ri(rng,2,20); if (w === 100) w = 95;
+    var sw = (w%10)*10 + Math.floor(w/10); if (sw === w) sw = w + 10;
+    if (rng() < 0.5)
+      return choiceQ({rng:rng, sub:'sameAs', code:'2.5(B)', text:'Which is the same amount as '+cents(w)+'?', show:cents(w), total:w, answer:0,
+        hint:'Cents less than a dollar are written $0. and then the cents.', steps:[cents(w)+' is less than one dollar, so there are 0 dollars.', 'Write $0, the decimal point, then the cents: '+dollars(w)+'.']},
+        {text:dollars(w)}, [{text:'$'+w+'.00'}, {text:dollars(sw)}]);
+    return choiceQ({rng:rng, sub:'sameAsCents', code:'2.5(B)', text:'Which is the same amount as '+dollars(w)+'?', show:dollars(w), total:w, answer:0,
+      hint:'The two digits after the decimal point are the cents.', steps:['After the decimal point: '+String(w).padStart(2,'0')+'.', 'So '+dollars(w)+' is '+cents(w)+'.']},
+      {text:cents(w)}, [{text:cents(sw)}, {text:cents(w*10 > 999 ? w+1 : w*10)}]);
+  }
+
+  /* ---- 2.11 personal financial literacy ---- */
+  function scen(rng, o, bank){
+    var b = pick(bank, rng), bad = shuffle(b[2].slice(), rng).slice(0, 2); o.text = b[0]; o.steps = b[3]; o.hint = b[4];
+    var q = choiceQ(o, b[1], bad, bad.length === 1);
+    if (bad.length === 1){ q.choices.sort(function(x, y){ return x.text < y.text ? -1 : 1; }); q.answer = q.choices.findIndex(function(c){ return c.ok; }); }  // two buttons always in the same order
+    return q;
+  }
+  var SAVE_BANK = [
+    ['Which one is saving?', 'Putting money in a jar to use later', ['Buying a snack right now', 'Paying for a movie ticket', 'Spending all your birthday money today'], ['Saving means keeping money now so you can use it later.', 'Putting money in a jar keeps it for later. That is saving.'], 'Saving = keeping money for later.'],
+    ['Which one is spending?', 'Buying a toy at the store', ['Putting coins in a piggy bank', 'Keeping your allowance in a jar', 'Adding money to a savings account'], ['Spending means using money to buy something now.', 'Buying a toy uses the money now. That is spending.'], 'Spending = using money now to buy something.'],
+    ['A girl wants a $20 game. She has $5. What could she do?', 'Save some money each week until she has $20', ['Spend her $5 on candy', 'Buy the game today', 'Give her $5 away and wait'], ['She needs $15 more.', 'Saving each week lets the money grow until she has $20.'], 'She does not have enough yet. What helps the money grow?'],
+    ['A boy gets $10. He can buy a snack now or save for a ball. What is the good thing about saving?', 'Later he can buy something that costs more', ['He gets the snack right now', 'The money disappears', 'He has less money later'], ['Saving is a choice instead of spending.', 'If he saves, the money adds up and he can buy something bigger later.'], 'Saving is the other choice to spending. What does it let you do later?']];
+  var BANK_BANK = [
+    ['Putting money into a bank account is a…', {text:'Deposit', val:'deposit'}, [{text:'Withdrawal', val:'withdrawal'}], ['A deposit puts money IN.', 'Putting money in is a deposit.'], 'Deposit = in. Withdrawal = out.'],
+    ['Taking money out of a bank account is a…', {text:'Withdrawal', val:'withdrawal'}, [{text:'Deposit', val:'deposit'}], ['A withdrawal takes money OUT.', 'Taking money out is a withdrawal.'], 'Deposit = in. Withdrawal = out.'],
+    ['Grandma gives you $10 and you put it in your savings account. That is a…', {text:'Deposit', val:'deposit'}, [{text:'Withdrawal', val:'withdrawal'}], ['The money goes into the account.', 'Money in is a deposit.'], 'Is the money going in or coming out?'],
+    ['You take $5 out of your account to buy a book. That is a…', {text:'Withdrawal', val:'withdrawal'}, [{text:'Deposit', val:'deposit'}], ['The money comes out of the account.', 'Money out is a withdrawal.'], 'Is the money going in or coming out?']];
+  var BORROW_BANK = [
+    ['Which one is borrowing?', 'Using a friend’s pencil and giving it back', ['Buying a new pencil', 'Giving a pencil away for good', 'Finding a pencil on the floor'], ['Borrowing means using something that belongs to someone else, then giving it back.', 'Using a friend’s pencil and giving it back is borrowing.'], 'Borrowing = you use it, then you give it back.'],
+    ['Which one is borrowing?', 'Taking a book home from the library', ['Buying a book at the store', 'Writing your own book', 'Getting a book as a gift'], ['You take a library book and bring it back later.', 'That is borrowing.'], 'Borrowing = you use it, then you give it back.'],
+    ['Which is responsible borrowing?', 'Returning a library book on time', ['Losing a book you borrowed', 'Keeping a friend’s game and not giving it back', 'Borrowing money and never paying it back'], ['Responsible borrowing means taking care of what you borrow and giving it back on time.', 'Returning the book on time is responsible.'], 'Responsible = you take care of it and give it back on time.'],
+    ['Which is NOT responsible borrowing?', 'Borrowing $5 and never paying it back', ['Paying back $5 when you said you would', 'Returning a borrowed bike with no scratches', 'Giving back a borrowed pencil the same day'], ['Not paying back what you borrowed is irresponsible.', 'Borrowing $5 and never paying it back is not responsible.'], 'Look for the one where the borrower does not give it back.']];
+  var LEND_BANK = [
+    ['Which one is lending?', 'Letting a friend use your bike and getting it back', ['Selling your bike', 'Riding your own bike', 'Buying a new bike'], ['Lending means letting someone use something of yours for a while.', 'Letting a friend use your bike is lending.'], 'Lending is the other side of borrowing: you are the one who lets someone use it.'],
+    ['You lend your scooter to a friend. What is a COST of lending it?', 'You can’t ride it while your friend has it', ['Your friend is happy', 'Your friend may lend you something later', 'You make a friend smile'], ['A cost is something you give up.', 'While it is lent, you can’t use it. That is a cost.'], 'A cost is what you give up. A benefit is something good you get.'],
+    ['You lend your crayons to a classmate. What is a BENEFIT of lending?', 'Your classmate can finish the picture and is thankful', ['You can’t use your crayons for a while', 'A crayon might break', 'You have fewer crayons right now'], ['A benefit is something good that comes from it.', 'Helping your classmate is a benefit.'], 'A cost is what you give up. A benefit is something good you get.'],
+    ['A friend never gave back the last 3 things he borrowed. He asks to borrow $5. What is the best choice?', 'Say no this time, because he does not pay back', ['Lend him $5 and $5 more', 'Lend him your whole piggy bank', 'Lend it and never ask for it back'], ['Think about the cost: you may not get the $5 back.', 'He has not paid back before, so saying no is the careful choice.'], 'Will you get it back? Think about the cost.']];
+  var PROD_BANK = [
+    ['A baker makes bread to sell. The baker is a…', {text:'Producer', val:'producer'}, [{text:'Consumer', val:'consumer'}], ['A producer makes or grows things.', 'The baker makes bread, so the baker is a producer.'], 'Producer = makes it. Consumer = buys or uses it.'],
+    ['A family buys bread at the store. The family is a…', {text:'Consumer', val:'consumer'}, [{text:'Producer', val:'producer'}], ['A consumer buys or uses things.', 'The family buys bread, so they are consumers.'], 'Producer = makes it. Consumer = buys or uses it.'],
+    ['A farmer grows apples to sell. The farmer is a…', {text:'Producer', val:'producer'}, [{text:'Consumer', val:'consumer'}], ['The farmer grows the apples.', 'Growing things to sell makes the farmer a producer.'], 'Producer = makes it. Consumer = buys or uses it.'],
+    ['A boy buys a ticket and watches a movie. He is a…', {text:'Consumer', val:'consumer'}, [{text:'Producer', val:'producer'}], ['He pays to use something.', 'That makes him a consumer.'], 'Producer = makes it. Consumer = buys or uses it.'],
+    ['Who is a producer?', 'A woman who makes and sells bracelets', ['A boy who buys a bracelet', 'A girl who wears a bracelet', 'A man who looks at bracelets in a store'], ['A producer makes things.', 'She makes the bracelets.'], 'Who makes something?'],
+    ['Who is a consumer?', 'A girl who buys lemonade', ['A boy who makes lemonade to sell', 'A farmer who grows lemons', 'A baker who bakes cookies to sell'], ['A consumer buys or uses things.', 'The girl buys the lemonade.'], 'Who buys or uses something?']];
+  function finSave(rng, tier){
+    if (tier === 1){ var a = ri(rng,2,9), w = ri(rng,2,6);
+      return numQ({sub:'saveWeeks', code:'2.11(A)', text:'You save $'+a+' each week for '+w+' weeks. How many dollars do you save?', pre:'$', answer:a*w, each:a, times:w, start:0,
+        hint:'Add $'+a+' once for each week.', steps:['Each week adds $'+a+'.', 'Count on '+w+' times: '+Array.apply(null, Array(w)).map(function(_, i){ return '$'+a*(i+1); }).join(', ')+'.', 'You save $'+a*w+'.']}); }
+    if (tier === 2){ var s0 = ri(rng,5,30), e = ri(rng,2,10), k = ri(rng,2,5);
+      return numQ({sub:'saveFrom', code:'2.11(A)', text:'You have $'+s0+'. You save $'+e+' more each week. How much will you have after '+k+' weeks?', pre:'$', answer:s0+e*k, each:e, times:k, start:s0,
+        hint:'Start at $'+s0+'. Add $'+e+' for each week.', steps:['Start: $'+s0+'.', 'Each week adds $'+e+': '+Array.apply(null, Array(k)).map(function(_, i){ return '$'+(s0+e*(i+1)); }).join(', ')+'.', 'After '+k+' weeks: $'+(s0+e*k)+'.']}); }
+    return scen(rng, {rng:rng, sub:'saveSpend', code:'2.11(B)'}, SAVE_BANK);
+  }
+  function finBank(rng, tier){
+    if (tier === 1) return scen(rng, {rng:rng, sub:'depositWord', code:'2.11(C)'}, BANK_BANK);
+    var b = ri(rng,20,60), dep = rng() < 0.5, x = ri(rng,5,dep ? 30 : Math.min(30, b-5));
+    if (tier === 2) return numQ({sub:'balance', code:'2.11(C)', text:'Your account has $'+b+'. You make a '+(dep ? 'deposit' : 'withdrawal')+' of $'+x+'. How much is in the account now?', pre:'$', answer:dep ? b+x : b-x, moves:[[dep ? '+' : '−', x]], start:b,
+      hint:dep ? 'A deposit puts money in. Add.' : 'A withdrawal takes money out. Subtract.', steps:[(dep ? 'Deposit = money in: ' : 'Withdrawal = money out: ')+'$'+b+' '+(dep ? '+' : '−')+' $'+x+' = $'+(dep ? b+x : b-x)+'.']});
+    var y = ri(rng,5,Math.min(30, b+x-5));
+    return numQ({sub:'balance', code:'2.11(C)', text:'Your account has $'+b+'. You deposit $'+x+'. Then you withdraw $'+y+'. How much is in the account now?', pre:'$', answer:b+x-y, moves:[['+', x], ['−', y]], start:b,
+      hint:'Deposit = add. Withdrawal = subtract. Do them in order.', steps:['Deposit: $'+b+' + $'+x+' = $'+(b+x)+'.', 'Withdrawal: $'+(b+x)+' − $'+y+' = $'+(b+x-y)+'.']});
+  }
+  function finBorrow(rng, tier){ return scen(rng, {rng:rng, sub:tier === 3 ? 'lend' : 'borrow', code:tier === 3 ? '2.11(E)' : '2.11(D)'}, tier === 3 ? LEND_BANK : tier === 1 ? BORROW_BANK.slice(0, 2) : BORROW_BANK.slice(2)); }
+  var MAKE = [['lemonade', [['lemons',3,9],['sugar',2,6],['cups',2,5]]], ['bird feeders', [['wood',5,15],['nails',1,4],['seed',3,8]]], ['bracelets', [['beads',4,12],['string',1,5]]], ['cookies', [['flour',2,6],['butter',3,8],['sugar',2,5],['chocolate chips',3,9]]], ['a birdhouse', [['wood',6,20],['paint',3,9],['nails',1,4]]]];
+  function finProduce(rng, tier){
+    if (tier < 3) return scen(rng, {rng:rng, sub:'producer', code:'2.11(F)'}, tier === 1 ? PROD_BANK.slice(0, 4) : PROD_BANK.slice(4));
+    var m = pick(MAKE, rng), parts = m[1].map(function(p){ return [p[0], ri(rng, p[1], p[2])]; }), tot = parts.reduce(function(a, p){ return a + p[1]; }, 0);
+    return numQ({sub:'cost', code:'2.11(F)', text:'To make '+m[0]+' to sell, you buy '+parts.map(function(p){ return p[0]+' for $'+p[1]; }).join(', ').replace(/, ([^,]*)$/, ' and $1')+'. How much does it cost to make?', pre:'$', answer:tot, costs:parts.map(function(p){ return p[1]; }),
+      hint:'Add the cost of every thing you buy.', steps:['Add each cost: '+parts.map(function(p){ return '$'+p[1]; }).join(' + ')+' = $'+tot+'.', 'It costs $'+tot+' to make.']});
+  }
+
+  /* ---- 2.8 shapes and solids ---- */
+  var PNAME = {3:'triangle', 4:'quadrilateral', 5:'pentagon', 6:'hexagon', 8:'octagon'};
+  function poly(n, rng, irregular){ // points of a polygon with n sides, in a 100x100 box; irregular = uneven but still simple (convex)
+    var pts = [], rot = rng ? rng()*Math.PI : -Math.PI/2;
+    for (var i=0;i<n;i++){ var a = rot + 2*Math.PI*i/n + (irregular && rng ? (rng()-0.5)*Math.PI/n*0.7 : 0), r = irregular && rng ? 34 + rng()*14 : 46;
+      pts.push([Math.round(50 + r*Math.cos(a)), Math.round(50 + r*Math.sin(a))]); }
+    return pts;
+  }
+  function shapeSides(rng, tier){
+    var n = tier === 3 ? ri(rng,3,12) : ri(rng,3,8), irr = tier >= 2 && rng() < 0.6, what = rng() < 0.5 ? 'sides' : 'vertices';
+    var pic = {type:'poly', pts:poly(n, rng, irr), n:n};
+    if (tier < 3 || rng() < 0.5)
+      return numQ({sub:'polyCount', code:'2.8(C)', text:'How many '+what+' does this shape have?', pic:pic, answer:n, n:n,
+        hint:what === 'sides' ? 'Sides are the straight lines. Put a finger on one and count around.' : 'Vertices are the corners, where two sides meet. Count around.',
+        steps:['Start at one '+(what === 'sides' ? 'side' : 'corner')+' and count around the shape.', 'It has '+n+' '+what+'.', 'A shape always has the same number of sides and vertices: '+n+' and '+n+'.'+(PNAME[n] ? ' It is a '+PNAME[n]+'.' : '')]});
+    var names = [3,4,5,6,8], pn = names.indexOf(n) >= 0 ? n : 6, others = shuffle(names.filter(function(x){ return x !== pn; }), rng).slice(0, 2);
+    return choiceQ({rng:rng, sub:'polyName', code:'2.8(C)', text:'What is this shape called?', pic:{type:'poly', pts:poly(pn, rng, irr), n:pn}, n:pn, answer:0,
+      hint:'Count the sides. Triangle 3, quadrilateral 4, pentagon 5, hexagon 6, octagon 8.', steps:['It has '+pn+' sides and '+pn+' vertices.', 'A shape with '+pn+' sides is a '+PNAME[pn]+'.']},
+      {text:PNAME[pn], val:pn}, others.map(function(x){ return {text:PNAME[x], val:x}; }));
+  }
+  function shapeMake(rng, tier){ // 2.8(A): pick the shape that has the given attributes
+    var n = ri(rng,3,tier === 1 ? 6 : 8), others = shuffle([3,4,5,6,7,8].filter(function(x){ return x !== n; }), rng).slice(0, 2);
+    var what = tier === 1 ? n+' sides' : n+' sides and '+n+' vertices';
+    if (tier === 3 && n === 4) return choiceQ({rng:rng, sub:'quadNot', code:'2.8(C)', text:'Which shape is NOT a quadrilateral?', n:4, answer:0, hint:'A quadrilateral has 4 sides. Find the one that does not.', steps:['Count the sides of each shape.', 'Quadrilaterals have 4 sides. The other shape has a different number.']},
+      {pic:{type:'poly', pts:poly(others[0], rng, true), n:others[0]}, text:others[0]+' sides', picOnly:true, val:others[0]}, [{pic:{type:'poly', pts:poly(4, rng, true), n:4}, text:'4 sides', picOnly:true, val:4}, {pic:{type:'poly', pts:[[10,25],[90,25],[90,75],[10,75]], n:4}, text:'4 sides', picOnly:true, val:4, alt:1}]);
+    return choiceQ({rng:rng, sub:'polyPick', code:'2.8(A)', text:'Which shape has '+what+'?', n:n, answer:0, hint:'Count the sides of each shape.', steps:['Count the sides of each shape.', 'The right one has '+n+' sides'+(tier > 1 ? ' and '+n+' vertices' : '')+'.']},
+      {pic:{type:'poly', pts:poly(n, rng, tier > 1), n:n}, text:n+' sides', picOnly:true, val:n}, others.map(function(x){ return {pic:{type:'poly', pts:poly(x, rng, tier > 1), n:x}, text:x+' sides', picOnly:true, val:x}; }));
+  }
+  function shapePoly(rng, tier){ return rng() < 0.55 ? shapeSides(rng, tier) : shapeMake(rng, tier); }
+  var SOLID = {sphere:{faces:0, roll:true, stack:false}, cone:{faces:1, roll:true, stack:false}, cylinder:{faces:2, roll:true, stack:true},
+    cube:{faces:6, edges:12, verts:8, roll:false, stack:true}, 'rectangular prism':{faces:6, edges:12, verts:8, roll:false, stack:true}, 'triangular prism':{faces:5, edges:9, verts:6, roll:false, stack:true}};
+  var SOLIDS = Object.keys(SOLID);
+  var SOLID_Q = [
+    ['Which solid has no flat faces?', function(s){ return s === 'sphere'; }, 'A sphere is round all over, like a ball. It has no flat faces.'],
+    ['Which solid has exactly 1 flat face and a point?', function(s){ return s === 'cone'; }, 'A cone has one flat circle face and one point (vertex).'],
+    ['Which solid can roll AND stack?', function(s){ return s === 'cylinder'; }, 'A cylinder has 2 flat circle faces, so it stacks, and a curved side, so it rolls.'],
+    ['Which solid has 6 square faces?', function(s){ return s === 'cube'; }, 'A cube has 6 faces, all squares the same size.'],
+    ['Which solid has triangle faces at its ends?', function(s){ return s === 'triangular prism'; }, 'A triangular prism has 2 triangle faces and 3 rectangle faces.']];
+  function solids(rng, tier){
+    var s = pick(SOLIDS, rng);
+    if (tier === 1){ var others = shuffle(SOLIDS.filter(function(x){ return x !== s && !(s === 'cube' && x === 'rectangular prism') && !(s === 'rectangular prism' && x === 'cube'); }), rng).slice(0, 2);
+      return choiceQ({rng:rng, sub:'solidName', code:'2.8(B)', text:'What is this solid called?', pic:{type:'solid', name:s}, solid:s, answer:0,
+        hint:'Look for flat faces, curved surfaces and points.', steps:['Look at its faces: '+(SOLID[s].faces ? SOLID[s].faces+' flat face'+(SOLID[s].faces > 1 ? 's' : '') : 'no flat faces')+(SOLID[s].roll ? ', and it can roll' : '')+'.', 'It is a '+s+'.']},
+        {text:s, val:s}, others.map(function(x){ return {text:x, val:x}; })); }
+    if (tier === 2){ var Q = pick(SOLID_Q, rng), good = SOLIDS.filter(Q[1])[0], bad = shuffle(SOLIDS.filter(function(x){ return !Q[1](x) && !(good === 'cube' && x === 'rectangular prism'); }), rng).slice(0, 2);
+      return choiceQ({rng:rng, sub:'solidAttr', code:'2.8(B)', text:Q[0], q:Q[0], answer:0, hint:'Think about faces: flat or curved? How many?', steps:[Q[2]]},
+        {pic:{type:'solid', name:good}, text:good, val:good}, bad.map(function(x){ return {pic:{type:'solid', name:x}, text:x, val:x}; })); }
+    if (rng() < 0.35) return choiceQ({rng:rng, sub:'cubeIs', code:'2.8(B)', text:'A cube is a special kind of…', pic:{type:'solid', name:'cube'}, answer:0,
+      hint:'A cube has 6 faces that are rectangles. Its faces are squares, which are special rectangles.', steps:['A rectangular prism has 6 rectangle faces.', 'A cube has 6 square faces, and a square is a special rectangle.', 'So a cube is a special rectangular prism.']},
+      {text:'rectangular prism', val:'rectangular prism'}, [{text:'cylinder', val:'cylinder'}, {text:'triangular prism', val:'triangular prism'}]);
+    var p = pick(['cube','rectangular prism','triangular prism'], rng), part = pick(['faces','edges','vertices'], rng), key = part === 'vertices' ? 'verts' : part;
+    return numQ({sub:'solidCount', code:'2.8(B)', text:'How many '+part+' does a '+p+' have?', pic:{type:'solid', name:p}, solid:p, part:part, answer:SOLID[p][key],
+      hint:part === 'faces' ? 'Faces are the flat sides. Count the ones you see, then think about the ones behind.' : part === 'edges' ? 'Edges are where two faces meet.' : 'Vertices are the corners, where edges meet.',
+      steps:[p === 'triangular prism' ? 'A triangular prism has 2 triangle faces and 3 rectangle faces: 5 faces, 9 edges, 6 vertices.' : 'A '+p+' has 6 faces, 12 edges and 8 vertices (4 on top, 4 on the bottom).', 'So it has '+SOLID[p][key]+' '+part+'.']});
+  }
+  function shapeParts(rng, tier){
+    if (tier === 1){ var k = pick([2,4,8], rng);
+      return numQ({sub:'triCount', code:'2.8(E)', text:'This rectangle is cut into equal triangles. How many triangles?', pic:{type:'cut', cut:'tri', k:k}, answer:k, k:k,
+        hint:'Count every small triangle.', steps:['Count the triangles one by one.', 'There are '+k+' triangles, all the same size and shape.']}); }
+    if (tier === 2){ var r = ri(rng,2,3), c = ri(rng,2,5);
+      return numQ({sub:'squareCount', code:'2.8(D)', text:'How many small squares make this rectangle?', pic:{type:'cut', cut:'grid', r:r, c:c}, answer:r*c, r:r, c:c,
+        hint:'Count the squares in one row, then count the rows.', steps:[r+' rows of '+c+' squares.', 'Add the rows: '+Array.apply(null, Array(r)).map(function(){ return c; }).join(' + ')+' = '+r*c+'.']}); }
+    var P = pick([
+      ['A square is cut in half from corner to corner. What two shapes do you get?', 'two triangles', ['two squares','two circles'], {type:'cut', cut:'diag'}, 'Cutting a square corner to corner makes two triangles.'],
+      ['A square is cut in half straight down the middle. What two shapes do you get?', 'two rectangles', ['two triangles','two circles'], {type:'cut', cut:'half'}, 'Cutting a square straight down the middle makes two rectangles.'],
+      ['A square is cut out of this rectangle along the line. What shape is left?', 'a rectangle', ['a triangle','a circle'], {type:'cut', cut:'squareOut'}, 'The rectangle is 3 long and 2 high. Cut out a 2 by 2 square and a 1 by 2 rectangle is left.'],
+      ['Two of these triangles are put together along the long side. What shape do they make?', 'a square', ['a circle','a pentagon'], {type:'cut', cut:'diag'}, 'Two right triangles put together along the long side make a square.']], rng);
+    return choiceQ({rng:rng, sub:'cutName', code:P[0].indexOf('put together') >= 0 ? '2.8(D)' : '2.8(E)', text:P[0], pic:P[3], answer:0, hint:'Picture cutting it, or putting the pieces together.', steps:[P[4]]},
+      {text:P[1], val:P[1]}, P[2].map(function(x){ return {text:x, val:x}; }));
+  }
+
+  /* ---- 2.9 measurement and time ---- */
+  function hm(h, m){ return h+':'+String(m).padStart(2,'0'); }
+  function clockTimes(h, m){ // a right time and two a child might read by mistake
+    var c = [], add = function(H, M){ if (H < 1) H += 12; if (H > 12) H -= 12; var t = hm(H, M); if (t !== hm(h, m) && c.indexOf(t) < 0) c.push(t); };
+    if (m >= 5 && m % 5 === 0 && m/5 <= 12) add(m/5, h*5 % 60);   // hands mixed up
+    add(m >= 30 ? h + 1 : h, m);                                   // hour hand read as the next hour (or same hour)
+    add(m >= 30 ? h : h - 1, m);
+    add(h, (m + 5) % 60); add(h, (m + 55) % 60); add(h, (m + 30) % 60);
+    return c;
+  }
+  var DAY = [['eating breakfast','a.m.',7],['walking to school','a.m.',7],['eating lunch','p.m.',12],['eating dinner','p.m.',6],['going to bed','p.m.',8],['getting up','a.m.',6],['a soccer game after school','p.m.',4],['the school bell rings to start the day','a.m.',8]];
+  function timeRead(rng, tier){
+    var h = ri(rng,1,12), m = tier === 1 ? 5*ri(rng,0,11) : ri(rng,0,59);
+    if (tier === 3 && rng() < 0.5){
+      var d = pick(DAY, rng), t = hm(d[2], 5*ri(rng,0,11)), ap = [{text:'a.m.', val:'a.m.'}, {text:'p.m.', val:'p.m.'}];
+      return choiceQ({rng:rng, sub:'ampm', code:'2.9(G)', text:'The time is '+t+'. You are '+d[0]+'. Is it a.m. or p.m.?', show:t, ampm:d[1], answer:0,
+        hint:'a.m. is from midnight to noon (morning). p.m. is from noon to midnight (afternoon and night).', steps:['a.m. = midnight to noon: the morning.', 'p.m. = noon to midnight: afternoon, evening and night.', d[0].charAt(0).toUpperCase()+d[0].slice(1)+' at '+t+' is in the '+(d[1] === 'a.m.' ? 'morning, so a.m.' : d[2] === 12 ? 'middle of the day, just after noon, so p.m.' : 'afternoon or evening, so p.m.')]},
+        ap.filter(function(x){ return x.val === d[1]; })[0], ap.filter(function(x){ return x.val !== d[1]; }), true);
+    }
+    var steps = ['The short hand is the hour hand. It is '+(m === 0 ? 'on the '+h : 'past the '+h+(m >= 30 ? ', closer to the '+(h % 12 + 1) : ''))+', so the hour is '+h+'.', 'The long hand is the minute hand. Count by 5s for each number'+(m % 5 ? ', then count on the small marks' : '')+': '+m+' minutes.', 'The time is '+hm(h, m)+'.'];
+    if (tier === 3){
+      var wrong = shuffle(clockTimes(h, m), rng).slice(0, 2);
+      return choiceQ({rng:rng, sub:'clockPick', code:'2.9(G)', text:'Which clock shows '+hm(h, m)+'?', show:hm(h, m), h:h, m:m, answer:0, hint:'Find the hour hand (short) first, then the minute hand (long).', steps:steps},
+        {pic:{type:'clock', h:h, m:m, small:true}, text:'clock showing '+hm(h, m), picOnly:true, val:hm(h, m)}, wrong.map(function(t){ var p = t.split(':'); return {pic:{type:'clock', h:+p[0], m:+p[1], small:true}, text:'clock showing '+t, picOnly:true, val:t}; }));
+    }
+    return choiceQ({rng:rng, sub:'clockRead', code:'2.9(G)', text:'What time does the clock show?', pic:{type:'clock', h:h, m:m}, h:h, m:m, answer:0, hint:'Short hand = hour. Long hand = minutes: count by 5s.', steps:steps},
+      {text:hm(h, m), val:hm(h, m)}, shuffle(clockTimes(h, m), rng).slice(0, 2).map(function(t){ return {text:t, val:t}; }));
+  }
+  var THINGS = ['pencil','crayon','key','spoon','leaf','feather','toy car','paintbrush','ribbon','marker'];
+  function lengthMeasure(rng, tier){
+    var unit = tier === 3 && rng() < 0.4 ? 'centimeters' : 'inches', max = unit === 'inches' ? 9 : 14, L = ri(rng,2,max - (tier === 3 ? 3 : tier === 2 ? 1 : 0)), thing = pick(THINGS, rng);
+    if (tier === 1) return numQ({sub:'tiles', code:'2.9(A)', text:'Each square tile is 1 inch long. How long is the '+thing+'?', pic:{type:'ruler', len:L, start:0, tiles:true, units:max, unit:'inch'}, answer:L, unit:'inches', len:L,
+      hint:'Count the tiles from one end of the '+thing+' to the other.', steps:['The '+thing+' lines up with '+L+' tiles.', 'Each tile is 1 inch, so it is '+L+' inches long.']});
+    var start = tier === 3 ? ri(rng,1,3) : 0, off = tier === 2 ? pick([0, 0.2, -0.2, 0.3, -0.3], rng) : 0;
+    if (L + start > max) start = max - L;
+    return numQ({sub:'ruler', code:'2.9(D)', text:'How long is the '+thing+', to the nearest '+(unit === 'inches' ? 'inch' : 'centimeter')+'?', pic:{type:'ruler', len:L + off, start:start, units:max, unit:unit === 'inches' ? 'in' : 'cm'}, answer:L, unit:unit, len:L, start:start, off:off,
+      hint:start ? 'It does not start at 0. Count the spaces from where it starts to where it ends.' : 'Line up the end with 0. Find the mark closest to the other end.',
+      steps:start ? ['It starts at '+start+' and ends at '+(start + L)+'.', 'Count the spaces between: '+(start + L)+' − '+start+' = '+L+'.', 'It is '+L+' '+unit+' long.'] : ['It starts at 0.', 'The other end is '+(off ? 'closest to the '+L : 'at the '+L)+' mark.', 'It is about '+L+' '+unit+' long.']});
+  }
+  var UNIT_Q = [
+    ['You measure the same table in feet and in inches. Which number will be bigger?', 'The number of inches', ['The number of feet', 'They will be the same'], 'Inches are smaller than feet. Smaller units means you need MORE of them, so the number of inches is bigger.'],
+    ['You measure a pencil with paper clips, then with craft sticks. Which takes more?', 'Paper clips', ['Craft sticks', 'They take the same'], 'Paper clips are shorter than craft sticks, so it takes more paper clips.'],
+    ['Which unit would you need the most of to measure a book: centimeters, inches, or feet?', 'Centimeters', ['Inches', 'Feet'], 'Centimeters are the smallest of the three, so you need the most of them.'],
+    ['A path is 10 yards long. Is it more or fewer than 10 feet?', 'More than 10 feet', ['Fewer than 10 feet', 'Exactly 10 feet'], 'A yard is longer than a foot (3 feet), so 10 yards is more than 10 feet.']];
+  var EST = [['a pencil','7 inches',['7 feet','7 yards']], ['a door','7 feet',['7 inches','7 centimeters']], ['a car','4 yards',['4 inches','4 centimeters']], ['a paper clip','3 centimeters',['3 feet','3 yards']], ['your hand','5 inches',['5 yards','5 feet']], ['a classroom','10 yards',['10 inches','10 centimeters']]];
+  var RIB = [['ribbon','cut off'], ['rope','cut off'], ['string','used'], ['tape','used']];
+  function lengthThink(rng, tier){
+    if (tier === 1){ var U = pick(UNIT_Q, rng); return choiceQ({rng:rng, sub:'unitSize', code:'2.9(B)', text:U[0], answer:0, hint:'The smaller the unit, the more of them you need.', steps:[U[3]]}, U[1], U[2]); }
+    if (tier === 2){ var a = ri(rng,0,60), b = a + ri(rng,8,40), lo = Math.floor(a/10)*10, hi = Math.ceil(b/10)*10;
+      if (hi - lo > 100) hi = lo + 100;
+      return numQ({sub:'lineDistance', code:'2.9(C)', text:'How far is it from '+a+' to '+b+' on the number line?', pic:{type:'nline', from:lo, to:Math.max(hi, lo + 20), step:Math.max(hi, lo + 20) - lo > 60 ? 10 : 5, labels:[lo, Math.max(hi, lo + 20)], points:{A:a, B:b}}, answer:b - a, a:a, b:b, unit:'units',
+        expic:{type:'nline', from:lo, to:Math.max(hi, lo + 20), step:0, labels:[a, b], hops:[[a, b, '+'+(b - a)]]},
+        hint:'Point A is at '+a+'. Point B is at '+b+'. Count up from '+a+' to '+b+'.', steps:['A is at '+a+' and B is at '+b+'.', 'Count up from '+a+' to '+b+': '+b+' − '+a+' = '+(b - a)+'.', 'They are '+(b - a)+' units apart.']}); }
+    if (rng() < 0.4){ var e = pick(EST, rng); return choiceQ({rng:rng, sub:'estimate', code:'2.9(E)', text:'About how long is '+e[0]+'?', answer:0, hint:'An inch is about the width of your thumb. A foot is a ruler. A yard is a big step.', steps:['Picture '+e[0]+' next to an inch, a foot and a yard.', 'The best estimate is '+e[1]+'.']}, e[1], e[2]); }
+    var R = pick(RIB, rng), L = ri(rng,30,99), c = ri(rng,10,L-10), add = rng() < 0.35, unit = pick(['inches','centimeters','feet'], rng);
+    if (add) return numQ({sub:'lengthAdd', code:'2.9(E)', text:'One piece of '+R[0]+' is '+L+' '+unit+' long. Another is '+c+' '+unit+' long. How long are they end to end?', answer:L + c, unit:unit, a:L, b:c, op:'+', hint:'End to end means put them together. Add.', steps:['Put them together: '+L+' + '+c+' = '+(L + c)+'.', 'Together they are '+(L + c)+' '+unit+'.']});
+    return numQ({sub:'lengthSub', code:'2.9(E)', text:'A piece of '+R[0]+' is '+L+' '+unit+' long. '+c+' '+unit+' are '+R[1]+'. How long is it now?', answer:L - c, unit:unit, a:L, b:c, op:'−', hint:'Some was '+R[1]+', so it gets shorter. Subtract.', steps:[L+' − '+c+' = '+(L - c)+'.', 'It is '+(L - c)+' '+unit+' long now.']});
+  }
+  function area(rng, tier){
+    var r = ri(rng,2,tier === 1 ? 4 : 5), c = ri(rng,2,tier === 1 ? 5 : 7);
+    var steps = ['Count the squares in one row: '+c+'.', 'There are '+r+' rows: '+Array.apply(null, Array(r)).map(function(){ return c; }).join(' + ')+' = '+r*c+'.', 'The area is '+r*c+' square units.'];
+    if (tier < 3) return numQ({sub:'areaCount', code:'2.9(F)', text:'The rectangle is covered with square units, no gaps and no overlaps. What is its area?', pic:{type:'cut', cut:'grid', r:r, c:c}, answer:r*c, r:r, c:c, unit:'square units',
+      hint:'Count every square. Counting by rows is faster.', steps:steps});
+    var t = r*c, a1 = [r, c], a2 = [r, c + 1], a3 = [r + 1, c]; if (a2[0]*a2[1] === t) a2 = [r, c + 2];
+    return choiceQ({rng:rng, sub:'areaPick', code:'2.9(F)', text:'Which rectangle has an area of '+t+' square units?', area:t, answer:0, hint:'Count the squares in each rectangle.', steps:steps},
+      {pic:{type:'cut', cut:'grid', r:a1[0], c:a1[1], small:true}, text:t+' square units', picOnly:true, val:t}, [a2, a3].map(function(x){ return {pic:{type:'cut', cut:'grid', r:x[0], c:x[1], small:true}, text:x[0]*x[1]+' square units', picOnly:true, val:x[0]*x[1]}; }));
+  }
+
+  /* ---- 2.10 data analysis ---- */
+  var DATA = [['Favorite fruit', ['apples','bananas','grapes','pears']], ['Favorite pet', ['dogs','cats','fish','birds']], ['How we get to school', ['bus','car','walk','bike']], ['Favorite color', ['red','blue','green','yellow']], ['Weather this month', ['sunny','rainy','cloudy','windy']]];
+  function dataset(rng, k, max, step){ var d = pick(DATA, rng), cats = d[1].slice(0, k), vals, g = 0;
+    do { vals = cats.map(function(){ return step*ri(rng, 1, Math.floor(max/step)); }); g++; } while (g < 50 && new Set(vals).size < vals.length);
+    return {title:d[0], cats:cats, vals:vals}; }
+  function graphRead(rng, tier){
+    var kind = tier === 1 ? 'picto' : 'bar', step = tier === 3 ? pick([2,5], rng) : 1, d = dataset(rng, ri(rng,3,4), tier === 3 ? (step === 5 ? 30 : 16) : 9, step === 5 ? 5 : step), i = ri(rng, 0, d.cats.length - 1);
+    var pic = {type:kind, title:d.title, cats:d.cats, vals:d.vals, step:step, key:kind === 'picto' ? 1 : 0};
+    return numQ({sub:'graphRead', code:'2.10(A)', text:(kind === 'picto' ? 'Each picture stands for 1. ' : '')+'How many chose '+d.cats[i]+'?', pic:pic, answer:d.vals[i], cat:i,
+      hint:kind === 'picto' ? 'Count the pictures in the '+d.cats[i]+' row.' : 'Find the top of the '+d.cats[i]+' bar. Look across to the numbers.',
+      steps:kind === 'picto' ? ['Find the '+d.cats[i]+' row.', 'Each picture is 1. There are '+d.vals[i]+' pictures.', d.vals[i]+' chose '+d.cats[i]+'.'] : ['Find the '+d.cats[i]+' bar.', 'Its top lines up with '+d.vals[i]+(step > 1 ? ' (the numbers go up by '+step+')' : '')+'.', 'The length of the bar shows '+d.vals[i]+'.']});
+  }
+  function graphMake(rng, tier){
+    var step = tier === 3 ? 2 : 1, d = dataset(rng, tier === 1 ? 3 : 4, tier === 3 ? 12 : 8, step), kind = tier === 2 ? 'picto' : 'bar';
+    var swapped = d.vals.slice(), a = 0, b = 1; var t = swapped[a]; swapped[a] = swapped[b]; swapped[b] = t;
+    var bumped = d.vals.slice(); bumped[d.vals.length - 1] += step;
+    var tally = d.cats.map(function(c, i){ return c+': '+d.vals[i]; }).join(' · ');
+    return choiceQ({rng:rng, sub:'graphMatch', code:'2.10(B)', text:'The class counted: '+tally+'. Which '+(kind === 'picto' ? 'pictograph' : 'bar graph')+' shows this?', data:d.vals, stacked:true, answer:0,
+      hint:'Check each '+(kind === 'picto' ? 'row' : 'bar')+' against the count. One wrong '+(kind === 'picto' ? 'row' : 'bar')+' makes the whole graph wrong.', steps:['Check every category: '+tally+'.', 'Only one graph has every '+(kind === 'picto' ? 'row' : 'bar')+' right.']},
+      {pic:{type:kind, cats:d.cats, vals:d.vals, step:step, key:1, small:true}, text:'graph', picOnly:true, val:d.vals}, [swapped, bumped].map(function(v){ return {pic:{type:kind, cats:d.cats, vals:v, step:step, key:1, small:true}, text:'graph', picOnly:true, val:v}; }));
+  }
+  function graphSolve(rng, tier){
+    var d = dataset(rng, 4, tier === 3 ? 12 : 9, 1), i = 0, j = 1, mode = tier === 1 ? pick(['more','total'], rng) : tier === 2 ? pick(['more','total','fewer'], rng) : pick(['most','least','predict'], rng);
+    var o = i, idx = shuffle([0,1,2,3], rng); i = idx[0]; j = idx[1];
+    var pic = {type:'bar', title:d.title, cats:d.cats, vals:d.vals, step:1};
+    if (mode === 'more' || mode === 'fewer'){ var hi = d.vals[i] >= d.vals[j] ? i : j, lo = hi === i ? j : i;
+      return numQ({sub:'graphDiff', code:'2.10(C)', text:'How many '+(mode === 'more' ? 'more chose '+d.cats[hi]+' than '+d.cats[lo] : 'fewer chose '+d.cats[lo]+' than '+d.cats[hi])+'?', pic:pic, answer:d.vals[hi] - d.vals[lo], hi:hi, lo:lo,
+        hint:'Find both numbers on the graph. Subtract the smaller from the bigger.', steps:[d.cats[hi]+': '+d.vals[hi]+'. '+d.cats[lo]+': '+d.vals[lo]+'.', d.vals[hi]+' − '+d.vals[lo]+' = '+(d.vals[hi] - d.vals[lo])+'.']}); }
+    if (mode === 'total') return numQ({sub:'graphSum', code:'2.10(C)', text:'How many chose '+d.cats[i]+' or '+d.cats[j]+' in all?', pic:pic, answer:d.vals[i] + d.vals[j], i:i, j:j,
+      hint:'Find both numbers on the graph and add them.', steps:[d.cats[i]+': '+d.vals[i]+'. '+d.cats[j]+': '+d.vals[j]+'.', d.vals[i]+' + '+d.vals[j]+' = '+(d.vals[i] + d.vals[j])+'.']});
+    if (mode === 'predict'){ var add = ri(rng,1,5);
+      return numQ({sub:'graphPredict', code:'2.10(D)', text:'If '+add+' more people choose '+d.cats[i]+', how many will '+d.cats[i]+' have?', pic:pic, answer:d.vals[i] + add, i:i, add:add,
+        hint:'Read the '+d.cats[i]+' bar, then add '+add+'.', steps:[d.cats[i]+' has '+d.vals[i]+' now.', d.vals[i]+' + '+add+' = '+(d.vals[i] + add)+'.']}); }
+    var best = mode === 'most' ? d.vals.indexOf(Math.max.apply(null, d.vals)) : d.vals.indexOf(Math.min.apply(null, d.vals));
+    return choiceQ({rng:rng, sub:'graphMost', code:'2.10(D)', text:'Which was chosen the '+(mode === 'most' ? 'most' : 'least')+'?', pic:pic, mode:mode, answer:0,
+      hint:'Look for the '+(mode === 'most' ? 'longest' : 'shortest')+' bar.', steps:['The '+(mode === 'most' ? 'longest' : 'shortest')+' bar is '+d.cats[best]+', with '+d.vals[best]+'.', 'So '+d.cats[best]+' was chosen the '+mode+'.']},
+      {text:d.cats[best], val:best}, shuffle(d.cats.map(function(c, k){ return {text:c, val:k}; }).filter(function(x){ return x.val !== best; }), rng).slice(0, 2));
+  }
+
   /* ===== THE MAP: strands (trails), their levels, and what each level needs first ===== */
   var STRANDS = {}, ORDER = [];
   function strand(id, name, what, levels){ STRANDS[id] = {id:id, name:name, what:what, levels:[null].concat(levels)}; ORDER.push(id); }
@@ -565,14 +987,56 @@ var Engine = (function(){
     {code:'2.2(C) 2.2(D)', name:'Compare and order', what:'Greater and less, <, > and =, and putting numbers in order', gen:pvCompare},
     {code:'2.2(E) 2.2(F)', name:'Number lines', what:'Name the number at a point; find where a number goes', gen:pvLine}
   ]);
+  strand('2.3', 'Fractions', 'Halves, fourths and eighths', [
+    {code:'2.3(A) 2.3(D)', name:'Name the parts', what:'Equal parts named in words; which shapes really show halves, fourths, eighths', gen:fracName},
+    {code:'2.3(B)', name:'Bigger and smaller parts', what:'More parts in a whole means smaller parts', gen:fracSize},
+    {code:'2.3(C)', name:'More than one whole', what:'Count parts past one whole; how many parts make a whole', gen:fracWhole}
+  ]);
   strand('2.4', 'Adding and subtracting', 'Facts, two-digit numbers and story problems within 1,000', [
     {code:'2.4(A)', name:'Facts to 20', what:'Add and subtract within 20, fast and sure', gen:makeFact},
     {code:'2.4(B)', name:'Two-digit numbers', what:'Add up to four two-digit numbers; subtract two-digit numbers', gen:makeTwoDigit, needs:['2.2:1']},
     {code:'2.4(C)', name:'Story problems', what:'One-step and two-step story problems within 1,000', gen:makeWord, needs:['2.2:2']},
     {code:'2.4(D)', name:'Number sentence stories', what:'Pick the story that fits a number sentence, then solve it, within 1,000', gen:makeSentence}
   ]);
+  strand('2.5', 'Coins', 'The value of coins up to one dollar', [
+    {code:'2.5(A)', name:'Count coins', what:'The value of a group of coins up to one dollar', gen:moneyCount, needs:['2.2:1','2.4:1']},
+    {code:'2.5(B)', name:'Write money', what:'Using ¢, $ and the decimal point', gen:moneyNames}
+  ]);
+  strand('2.6', 'Equal groups', 'Joining and sharing equal groups', [
+    {code:'2.6(A)', name:'Equal groups', what:'Joining equal groups (the start of multiplying)', gen:grpMult, needs:['2.4:1']},
+    {code:'2.6(B)', name:'Sharing', what:'Sharing into equal groups (the start of dividing)', gen:grpDiv}
+  ]);
+  strand('2.7', 'Number patterns', 'Even and odd, 10 and 100 more or less, missing numbers', [
+    {code:'2.7(A)', name:'Even and odd', what:'Even or odd up to 40, by making pairs', gen:algEvenOdd},
+    {code:'2.7(B)', name:'10 and 100 more or less', what:'10 or 100 more or less than a number up to 1,200', gen:algTen, needs:['2.2:1']},
+    {code:'2.7(C)', name:'Missing numbers', what:'Word problems and number sentences with the unknown in any place', gen:algUnknown, needs:['2.4:3']}
+  ]);
+  strand('2.8', 'Shapes', 'Flat shapes and solids: sides, vertices, faces', [
+    {code:'2.8(A) 2.8(C)', name:'Flat shapes', what:'Sides and vertices of shapes with up to 12 sides; their names', gen:shapePoly},
+    {code:'2.8(B)', name:'Solids', what:'Spheres, cones, cylinders, cubes and prisms', gen:solids},
+    {code:'2.8(D) 2.8(E)', name:'Put together, take apart', what:'Making shapes from parts and cutting them into parts', gen:shapeParts}
+  ]);
+  strand('2.9', 'Measuring and time', 'Length, area and clocks', [
+    {code:'2.9(A) 2.9(D)', name:'Measure length', what:'Length with tiles and rulers, to the nearest unit', gen:lengthMeasure},
+    {code:'2.9(F)', name:'Area', what:'Area of a rectangle in square units', gen:area},
+    {code:'2.9(G)', name:'Clocks', what:'Time to the minute on clocks; a.m. and p.m.', gen:timeRead},
+    {code:'2.9(B) 2.9(C) 2.9(E)', name:'Length problems', what:'Unit size, distance on a number line, estimating and length stories', gen:lengthThink, needs:['2.2:4','2.4:2']}
+  ]);
+  strand('2.10', 'Graphs', 'Pictographs and bar graphs', [
+    {code:'2.10(A)', name:'Read graphs', what:'What the bars and pictures stand for', gen:graphRead},
+    {code:'2.10(B)', name:'Match data to a graph', what:'Data with up to four categories, intervals of one or more', gen:graphMake},
+    {code:'2.10(C) 2.10(D)', name:'Graph problems', what:'One-step problems and conclusions from a graph', gen:graphSolve, needs:['2.4:1']}
+  ]);
+  strand('2.11', 'Money sense', 'Saving, banks, borrowing, lending, producers', [
+    {code:'2.11(A) 2.11(B)', name:'Saving', what:'Savings adding up over time; saving instead of spending', gen:finSave, needs:['2.4:2']},
+    {code:'2.11(C)', name:'Deposits and withdrawals', what:'Money into and out of an account', gen:finBank},
+    {code:'2.11(D) 2.11(E)', name:'Borrowing and lending', what:'Responsible borrowing; the costs and benefits of lending', gen:finBorrow},
+    {code:'2.11(F)', name:'Making and buying', what:'Producers and consumers; the cost to make something', gen:finProduce}
+  ]);
   // The suggested path ("What's next"): each entry is trail:level, in the order we suggest them.
-  var PATH = ['2.2:1','2.4:1','2.2:2','2.4:2','2.2:3','2.2:4','2.4:3','2.4:4'];
+  // It mixes trails so a session isn't all one kind of work, and every level comes after what it needs.
+  var PATH = ['2.2:1','2.4:1','2.7:1','2.2:2','2.4:2','2.5:1','2.7:2','2.9:1','2.2:3','2.10:1','2.6:1','2.3:1','2.5:2','2.8:1','2.2:4','2.9:2',
+    '2.10:2','2.6:2','2.3:2','2.11:1','2.4:3','2.8:2','2.9:3','2.10:3','2.7:3','2.3:3','2.11:2','2.4:4','2.8:3','2.9:4','2.11:3','2.11:4'];
   // Build 1 levels kept the old names on the grown-ups page and in old saves.
   var LEVELS = [null].concat(STRANDS['2.4'].levels.slice(1).map(function(l, i){ return {n:i+1, code:l.code, name:l.name, what:l.what}; }));
 
@@ -952,7 +1416,7 @@ if (typeof module !== 'undefined') module.exports = Engine;
       if (q.pic) h += '<div class="pic">'+pic(q.pic)+'</div>';
       if (q.kind === 'num' && !slotDone) h += '<div class="big">'+(q.pre ? esc(q.pre)+' ' : '')+slotHTML()+(q.unit ? ' <span class="mid">'+esc(q.unit)+'</span>' : '')+'</div>';
       if (q.kind === 'choice'){
-        var grid = q.choices.every(function(c){ return c.pic || (c.text && c.text.length <= 24); });
+        var grid = !q.stacked && q.choices.every(function(c){ return c.pic || (c.text && c.text.length <= 24); });
         h += '<div class="choices'+(grid ? ' grid' : '')+'" id="choices">';
         q.choices.forEach(function(c, i){ h += '<button data-c="'+i+'"'+(c.pic && c.text ? ' aria-label="'+esc(c.text)+'"' : '')+'>'+(c.pic ? pic(c.pic) : '')+(c.text && !c.picOnly ? esc(c.text) : '')+'</button>'; });
         h += '</div>';
@@ -1129,6 +1593,121 @@ if (typeof module !== 'undefined') module.exports = Engine;
     var p = q.expic || (q.pic ? Object.assign({}, q.pic, {label:true}) : null);
     return (p ? pic(p) : '') + '<ol>' + (q.steps || []).map(function(s){ return '<li>'+esc(s)+'</li>'; }).join('') + '</ol>';
   }
+
+  /* ---- more pictures: pairs, groups, coins, clock, ruler, shapes, solids, fractions, cuts, graphs ---- */
+  function dotAt(x, y, r){ return '<circle cx="'+x+'" cy="'+y+'" r="'+(r || 11)+'" fill="'+INK+'"/>'; }
+  PICS.pairs = function(p){ // dots in two rows, so pairs line up (2.7(A))
+    var cols = Math.ceil(p.n/2), s = '';
+    for (var i=0;i<p.n;i++){ var c = Math.floor(i/2), r = i % 2; s += dotAt(24 + c*34 + Math.floor(c/5)*14, 24 + r*36); }
+    var W = 24 + cols*34 + Math.floor((cols-1)/5)*14 + 10;
+    return svg(W, 84, s, p.n+' dots');
+  };
+  PICS.groups = function(p){ // equal groups in circles (2.6)
+    var s = '', x = 10, R = 58, g = p.groups.length;
+    p.groups.forEach(function(k){
+      s += '<circle cx="'+(x+R)+'" cy="70" r="'+R+'" fill="'+CARD+'" stroke="'+INK+'" stroke-width="3"/>';
+      for (var i=0;i<k;i++){ var a = 2*Math.PI*i/Math.max(k, 1) - Math.PI/2, rr = k === 1 ? 0 : k <= 4 ? 24 : 32; s += dotAt(x + R + rr*Math.cos(a), 70 + rr*Math.sin(a), 9); }
+      x += 2*R + 16;
+    });
+    var H = 146;
+    if (p.loose){ for (var j=0;j<p.loose;j++) s += dotAt(20 + (j % 15)*28, 160 + Math.floor(j/15)*28, 9); H = 160 + Math.ceil(p.loose/15)*28; x = Math.max(x, 20 + Math.min(p.loose, 15)*28); }
+    var Wg = Math.max(x, 140); return svg(Wg, H, s, g+' groups').replace('width="'+Wg+'"', 'width="'+Math.round(Wg*1.35)+'"');
+  };
+  var COINPIC = {penny:{r:19, f:'#C8A27A', w:'1¢'}, nickel:{r:21, f:'#D5D5D2', w:'5¢'}, dime:{r:17.5, f:'#D5D5D2', w:'10¢'}, quarter:{r:24, f:'#D5D5D2', w:'25¢'}};
+  var COINNAME = {penny:'penny', nickel:'nickel', dime:'dime', quarter:'quarter'};
+  PICS.coins = function(p){ // coins drawn to their relative sizes, with their names (2.5)
+    var s = '', x = 8, sc = 1.5, perRow = 6, row = 0, col = 0, rowH = 50*sc + 24, W = 0;
+    p.coins.forEach(function(c, i){
+      var C = COINPIC[c], r = C.r*sc, cx = x + 26*sc, cy = 8 + row*rowH + 25*sc;
+      s += '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+C.f+'" stroke="'+INK+'" stroke-width="2"/><circle cx="'+cx+'" cy="'+cy+'" r="'+(r-4)+'" fill="none" stroke="'+INK+'" stroke-width="1"/>';
+      s += '<text x="'+cx+'" y="'+(cy + 50*sc/2 + 18)+'" font-size="20" text-anchor="middle" fill="'+INK+'">'+COINNAME[c]+'</text>';
+      x += 56*sc + 10; col++; W = Math.max(W, x);
+      if (col === perRow && i < p.coins.length - 1){ col = 0; row++; x = 8; }
+    });
+    return svg(W + 8, 8 + (row + 1)*rowH, s, p.coins.length+' coins: '+p.coins.join(', '));
+  };
+  PICS.clock = function(p){
+    var R = p.small ? 92 : 110, c = R + 10, s = '<circle cx="'+c+'" cy="'+c+'" r="'+R+'" fill="'+CARD+'" stroke="'+INK+'" stroke-width="4"/>';
+    for (var i=0;i<60;i++){ var a = i*Math.PI/30, o = R - 4, inn = i % 5 ? R - 10 : R - 18; s += ln(c + inn*Math.sin(a), c - inn*Math.cos(a), c + o*Math.sin(a), c - o*Math.cos(a), i % 5 ? 1.5 : 3); }
+    for (var h=1;h<=12;h++){ var b = h*Math.PI/6, rr = R - 36; s += '<text x="'+(c + rr*Math.sin(b))+'" y="'+(c - rr*Math.cos(b) + 7)+'" font-size="20" font-weight="700" text-anchor="middle" fill="'+INK+'">'+h+'</text>'; }
+    var ma = p.m*Math.PI/30, ha = ((p.h % 12) + p.m/60)*Math.PI/6;
+    s += '<line x1="'+c+'" y1="'+c+'" x2="'+(c + R*0.5*Math.sin(ha))+'" y2="'+(c - R*0.5*Math.cos(ha))+'" stroke="'+INK+'" stroke-width="'+(p.small ? 7 : 9)+'" stroke-linecap="round"/>';
+    s += '<line x1="'+c+'" y1="'+c+'" x2="'+(c + R*0.82*Math.sin(ma))+'" y2="'+(c - R*0.82*Math.cos(ma))+'" stroke="'+INK+'" stroke-width="4" stroke-linecap="round"/>' + dotAt(c, c, 7);
+    return svg(2*c, 2*c, s, 'A clock');
+  };
+  PICS.ruler = function(p){ // an object above a ruler or a row of inch tiles (2.9(A), (D))
+    var U = p.unit === 'cm' ? 40 : 64, n = p.units, x0 = 20, W = x0*2 + n*U, s = '';
+    var ox = x0 + p.start*U, ow = p.len*U;
+    s += '<rect x="'+ox+'" y="14" width="'+ow+'" height="30" rx="12" fill="'+FILL+'" stroke="'+INK+'" stroke-width="3"/>';
+    if (p.tiles){ for (var t=0;t<Math.ceil(p.len);t++) s += rect(x0 + t*U, 54, U, U*0.6, CARD, 2); return svg(W, 54 + U*0.6 + 10, s, 'An object above square tiles'); }
+    s += rect(x0 - 10, 56, n*U + 20, 66, CARD, 2);
+    for (var i=0;i<=n;i++){ s += ln(x0 + i*U, 56, x0 + i*U, 84, 3) + svgText(x0 + i*U, 110, i); if (i < n) s += ln(x0 + (i + 0.5)*U, 56, x0 + (i + 0.5)*U, 72, 1.5); }
+    s += '<text x="'+(x0 + n*U - 4)+'" y="78" font-size="20" text-anchor="end" fill="'+INK+'">'+(p.unit === 'cm' ? 'cm' : 'inches')+'</text>';
+    return svg(W, 130, s, 'An object above a ruler');
+  };
+  PICS.poly = function(p){ var sc = 2.2, pts = p.pts.map(function(q){ return (q[0]*sc + 10)+','+(q[1]*sc + 10); }).join(' ');
+    return svg(100*sc + 20, 100*sc + 20, '<polygon points="'+pts+'" fill="'+FILL+'" stroke="'+INK+'" stroke-width="4" stroke-linejoin="round"/>', 'A shape'); };
+  PICS.solid = function(p){ // simple line drawings; dashed lines are the hidden edges
+    var s = '', st = 'fill="'+FILL+'" stroke="'+INK+'" stroke-width="3"', dash = 'fill="none" stroke="'+INK+'" stroke-width="2" stroke-dasharray="6 5"';
+    switch (p.name){
+      case 'sphere': s = '<circle cx="90" cy="90" r="70" '+st+'/><ellipse cx="90" cy="90" rx="70" ry="20" '+dash+'/>'; break;
+      case 'cone': s = '<path d="M90 15 L25 145 A65 20 0 0 0 155 145 Z" '+st+'/><path d="M25 145 A65 20 0 0 1 155 145" '+dash+'/>'; break;
+      case 'cylinder': s = '<path d="M30 40 L30 140 A60 18 0 0 0 150 140 L150 40" '+st+'/><ellipse cx="90" cy="40" rx="60" ry="18" '+st+'/><path d="M30 140 A60 18 0 0 1 150 140" '+dash+'/>'; break;
+      case 'cube': s = '<path d="M30 60 L110 60 L110 140 L30 140 Z" '+st+'/><path d="M30 60 L60 30 L140 30 L110 60 Z" '+st+'/><path d="M110 60 L140 30 L140 110 L110 140 Z" '+st+'/><path d="M30 140 L60 110 L140 110 M60 110 L60 30" '+dash+'/>'; break;
+      case 'rectangular prism': s = '<path d="M15 70 L125 70 L125 140 L15 140 Z" '+st+'/><path d="M15 70 L50 40 L160 40 L125 70 Z" '+st+'/><path d="M125 70 L160 40 L160 110 L125 140 Z" '+st+'/><path d="M15 140 L50 110 L160 110 M50 110 L50 40" '+dash+'/>'; break;
+      case 'triangular prism': s = '<path d="M20 140 L60 70 L100 140 Z" '+st+'/><path d="M60 70 L140 40 L180 110 L100 140 Z" '+st+'/><path d="M20 140 L100 110 L180 110 M100 110 L140 40" '+dash+'/>'; break;
+    }
+    return svg(200, 160, s, 'A solid').replace('width="200"', 'width="'+(p.inChoice ? 200 : 300)+'"');
+  };
+  PICS.frac = function(p){ // a whole cut into n parts, k shaded; wholes:2 draws two wholes; unequal = a non-example
+    var s = '', wholes = p.wholes || 1, left = p.k, shade = '#8A919C';
+    for (var w=0; w<wholes; w++){
+      var ox = 10 + w*170, here = Math.min(p.n, Math.max(0, left)); left -= p.n;
+      if (p.shape === 'circle'){
+        for (var i=0;i<p.n;i++){ var a1 = 2*Math.PI*i/p.n - Math.PI/2, a2 = 2*Math.PI*(i+1)/p.n - Math.PI/2, cx = ox + 75, cy = 85, R = 70;
+          s += '<path d="M'+cx+' '+cy+' L'+(cx + R*Math.cos(a1))+' '+(cy + R*Math.sin(a1))+' A'+R+' '+R+' 0 0 1 '+(cx + R*Math.cos(a2))+' '+(cy + R*Math.sin(a2))+' Z" fill="'+(i < here ? shade : CARD)+'" stroke="'+INK+'" stroke-width="3"/>'; }
+      } else {
+        var W = p.shape === 'square' ? 140 : 150, H = p.shape === 'square' ? 140 : 100, y0 = p.shape === 'square' ? 15 : 35;
+        var cols = p.n === 8 ? 4 : p.n, rows = p.n === 8 ? 2 : 1, ws = [];
+        if (p.unequal){ var tot = 0; for (var u=0;u<cols;u++){ ws.push(u === 0 ? 3 : u === 1 ? 0.6 : 1); tot += ws[u]; } ws = ws.map(function(v){ return v/tot*W; }); }
+        else for (var e=0;e<cols;e++) ws.push(W/cols);
+        var idx = 0;
+        for (var r=0;r<rows;r++){ var x = ox; for (var c=0;c<cols;c++){ s += '<rect x="'+x+'" y="'+(y0 + r*H/rows)+'" width="'+ws[c]+'" height="'+(H/rows)+'" fill="'+(idx < here ? shade : CARD)+'" stroke="'+INK+'" stroke-width="3"/>'; x += ws[c]; idx++; } }
+      }
+    }
+    return svg(10 + wholes*170, 170, s, 'A whole cut into '+p.n+' parts'+(p.k ? ', '+p.k+' shaded' : ''));
+  };
+  PICS.cut = function(p){
+    var st = 'fill="'+FILL+'" stroke="'+INK+'" stroke-width="3"', s = '';
+    if (p.cut === 'grid'){ var U = p.small ? 30 : 46; for (var r=0;r<p.r;r++) for (var c=0;c<p.c;c++) s += rect(10 + c*U, 10 + r*U, U, U, FILL, 3); return svg(20 + p.c*U, 20 + p.r*U, s, 'A rectangle of squares'); }
+    if (p.cut === 'tri'){ var cols = p.k/2, w = 240/cols;
+      for (var i=0;i<cols;i++){ s += rect(10 + i*w, 10, w, 140, FILL, 3) + ln(10 + i*w, 150, 10 + (i+1)*w, 10, 3); }
+      return svg(260, 160, s, 'A rectangle cut into triangles'); }
+    if (p.cut === 'diag') return svg(180, 180, rect(20, 20, 140, 140, FILL, 3) + ln(20, 160, 160, 20, 4), 'A square with a line from corner to corner');
+    if (p.cut === 'half') return svg(180, 180, rect(20, 20, 140, 140, FILL, 3) + ln(90, 20, 90, 160, 4), 'A square with a line down the middle');
+    if (p.cut === 'squareOut') return svg(260, 180, rect(20, 20, 210, 140, FILL, 3) + '<line x1="160" y1="20" x2="160" y2="160" stroke="'+INK+'" stroke-width="4" stroke-dasharray="10 6"/>', 'A rectangle with a line marking off a square');
+    return '';
+  };
+  PICS.bar = function(p){ // vertical bar graph, gridlines every step
+    var n = p.cats.length, top = Math.max.apply(null, p.vals), max = Math.ceil((top + p.step)/p.step)*p.step, H = p.small ? 150 : 230, bw = 76, gap = 28;
+    var x0 = 50, y0 = (p.title ? 40 : 14), Y = function(v){ return y0 + H - v/max*H; }, s = '';
+    if (p.title) s += '<text x="'+x0+'" y="26" font-size="20" font-weight="700" fill="'+INK+'">'+esc(p.title)+'</text>';
+    for (var v=0; v<=max; v+=p.step){ s += ln(x0, Y(v), x0 + n*(bw + gap) + gap, Y(v), v ? 1 : 3); s += '<text x="'+(x0 - 8)+'" y="'+(Y(v) + 6)+'" font-size="20" text-anchor="end" fill="'+INK+'">'+v+'</text>'; }
+    p.cats.forEach(function(c, i){ var x = x0 + gap + i*(bw + gap); s += '<rect x="'+x+'" y="'+Y(p.vals[i])+'" width="'+bw+'" height="'+(H - (Y(p.vals[i]) - y0))+'" fill="'+FILL+'" stroke="'+INK+'" stroke-width="3"/>' +
+      '<text x="'+(x + bw/2)+'" y="'+(y0 + H + 24)+'" font-size="20" text-anchor="middle" fill="'+INK+'">'+esc(c)+'</text>'; });
+    return svg(x0 + n*(bw + gap) + gap + 10, y0 + H + 36, s, 'Bar graph: '+p.cats.map(function(c, i){ return c+' '+p.vals[i]; }).join(', '));
+  };
+  PICS.picto = function(p){ // one row per category, one smile per data point
+    var R = 13, sp = 34, lab = 120, y0 = p.title ? 40 : 10, s = '', maxv = Math.max.apply(null, p.vals);
+    if (p.title) s += '<text x="10" y="26" font-size="20" font-weight="700" fill="'+INK+'">'+esc(p.title)+'</text>';
+    p.cats.forEach(function(c, i){ var y = y0 + i*(sp + 10) + sp/2;
+      s += '<text x="10" y="'+(y + 6)+'" font-size="20" fill="'+INK+'">'+esc(c)+'</text>';
+      for (var k=0;k<p.vals[i];k++){ var cx = lab + k*sp + R; s += '<circle cx="'+cx+'" cy="'+y+'" r="'+R+'" fill="'+FILL+'" stroke="'+INK+'" stroke-width="2"/>' + dotAt(cx - R/3, y - R/4, 1.6) + dotAt(cx + R/3, y - R/4, 1.6) + '<path d="M'+(cx - R/2)+' '+(y + R/4)+' Q'+cx+' '+(y + R/1.6)+' '+(cx + R/2)+' '+(y + R/4)+'" fill="none" stroke="'+INK+'" stroke-width="1.6"/>'; }
+    });
+    var H = y0 + p.cats.length*(sp + 10) + (p.small ? 4 : 30);
+    if (!p.small) s += '<text x="10" y="'+(H - 8)+'" font-size="20" fill="'+INK+'">Each picture = 1</text>';
+    return svg(lab + maxv*sp + 20, H, s, 'Pictograph: '+p.cats.map(function(c, i){ return c+' '+p.vals[i]; }).join(', '));
+  };
 
   /* ---- question flow ---- */
   function label(spec){ var t = T(spec.sid); return (spec.placement ? 'Warm-up · ' : spec.review ? 'Review · ' : '') + t.name + ' · Level '+spec.level+' · '+(cur && cur.q && cur.q.code || t.levels[spec.level].code); }
@@ -1358,7 +1937,7 @@ if (typeof module !== 'undefined') module.exports = Engine;
   $('resetBtn').onclick = function(){ twoTap('rs', 'Tap "Erase all progress" again to erase everything on this tablet. Save a backup first if you may want it.', function(){ S = E.newState(); save(); try { localStorage.removeItem(OLDKEY); } catch(e){} home(); }); };
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function(){});
-  window.MathClimb = {state:function(){ return S; }, question:function(){ return cur; }};  // read-only peeks for testing
+  window.MathClimb = {state:function(){ return S; }, question:function(){ return cur; }, preview:function(spec){ active = spec.sid; ask(spec); }};  // peeks for testing; preview shows a question without saving anything
   save();
   home();
 })();
