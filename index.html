@@ -60,6 +60,8 @@ button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
 .pip.done{background:var(--fill)}
 .pip.here{border-color:var(--accent);border-width:4px}
 .pip.locked{border-style:dashed}
+.mapart{display:block;width:100%;height:auto;max-height:260px;object-fit:cover;object-position:75% 8%;border-radius:20px;border:2px solid var(--line)}
+@media (min-width:1000px){ .mapart{max-height:300px;object-position:85% 6%} }
 .map{list-style:none;padding:0;margin:0;display:grid;gap:14px}
 .stop{display:grid;grid-template-columns:64px 1fr;gap:16px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px 18px}
 .dot{width:64px;height:64px;border-radius:50%;border:3px solid var(--muted);display:flex;align-items:center;justify-content:center;font-size:var(--m);font-weight:700;background:var(--card)}
@@ -116,6 +118,7 @@ input[type=text]{font:inherit;font-size:var(--s);padding:10px 14px;border:2px so
     <span class="muted">Grade 2 math</span>
   </div>
   <div class="stack">
+    <img id="mapArt" class="mapart" src="trail-map.webp" alt="" width="1376" height="768">
     <p id="homeMsg" class="mid"></p>
     <div class="row">
       <button id="startBtn" class="btn go">What's next</button>
@@ -451,7 +454,7 @@ var Engine = (function(){
     if (tier === 1){
       n = ri(rng,101,999); if (rng() < 0.3){ var d = digits(n); n = d.h*100 + (rng() < 0.5 ? d.o : d.t*10); }
       return numQ({sub:'fromExpanded', code:'2.2(B)', text:'Write the number.', show:expanded(n)+' = ?', answer:n,
-        hint:'Each part is one place. '+expanded(n).split(' + ')[0]+' is the hundreds.',
+        hint:'Each part tells one place: hundreds, tens, ones. A place with nothing gets a 0.',
         steps:[expanded(n)+' means '+[['hundreds',digits(n).h],['tens',digits(n).t],['ones',digits(n).o]].map(function(x){ return x[1]+' '+x[0]; }).join(', ')+'.', 'Write the digits in order: hundreds, tens, ones. A place with nothing gets a 0.', 'The number is '+fmt(n)+'.']});
     }
     if (tier === 2){
@@ -557,7 +560,7 @@ var Engine = (function(){
   }
 
   /* ---- 2.6 equal groups ---- */
-  var GROUPS = [['plates','cookies'],['bags','apples'],['boxes','crayons'],['vases','flowers'],['nests','eggs'],['tables','kids']];
+  var GROUPS = [['plates','cookies','on'],['bags','apples','in'],['boxes','crayons','in'],['vases','flowers','in'],['nests','eggs','in'],['tables','kids','at']];
   function grpMult(rng, tier){
     var g = ri(rng,2,tier === 1 ? 4 : 5), k = ri(rng,2,tier === 1 ? 5 : 6), G = pick(GROUPS, rng), pic = {type:'groups', groups:Array.apply(null, Array(g)).map(function(){ return k; })};
     var add = Array.apply(null, Array(g)).map(function(){ return k; }).join(' + ');
@@ -575,8 +578,8 @@ var Engine = (function(){
     var g = ri(rng,2,5), k = ri(rng,2,tier === 1 ? 5 : 6), n = g*k, G = pick(GROUPS, rng);
     var steps = ['Share '+n+' into '+g+' equal groups.', 'Give one to each group, again and again, until none are left.', 'Each group gets '+k+'. Check: '+Array.apply(null, Array(g)).map(function(){ return k; }).join(' + ')+' = '+n+'.'];
     var shared = {type:'groups', groups:Array.apply(null, Array(g)).map(function(){ return k; })};
-    if (tier === 1) return numQ({sub:'shareShown', code:'2.6(B)', text:n+' '+G[1]+' are shared equally on '+g+' '+G[0]+'. How many are on each one?', pic:shared, answer:k, n:n, g:g, hint:'Look at one group and count it.', steps:steps});
-    if (tier === 2) return numQ({sub:'share', code:'2.6(B)', text:'Share '+n+' '+G[1]+' equally on '+g+' '+G[0]+'. How many go on each one?', pic:{type:'groups', groups:Array.apply(null, Array(g)).map(function(){ return 0; }), loose:n}, expic:shared, answer:k, n:n, g:g, hint:'Put one on each, then another on each, until all '+n+' are used.', steps:steps});
+    if (tier === 1) return numQ({sub:'shareShown', code:'2.6(B)', text:n+' '+G[1]+' are split equally among '+g+' '+G[0]+'. How many are '+G[2]+' each one?', pic:shared, answer:k, n:n, g:g, hint:'Look at one group and count it.', steps:steps});
+    if (tier === 2) return numQ({sub:'share', code:'2.6(B)', text:'Split '+n+' '+G[1]+' equally among '+g+' '+G[0]+'. How many are '+G[2]+' each one?', pic:{type:'groups', groups:Array.apply(null, Array(g)).map(function(){ return 0; }), loose:n}, expic:shared, answer:k, n:n, g:g, hint:'Put one on each, then another on each, until all '+n+' are used.', steps:steps});
     return numQ({sub:'groupsOf', code:'2.6(B)', text:'There are '+n+' '+G[1]+'. You put '+k+' in each group. How many groups can you make?', answer:g, n:n, k:k, expic:shared, hint:'Take away '+k+' at a time. Count how many times.', steps:['Take away '+k+' for each group: '+Array.apply(null, Array(g)).map(function(_, i){ return n - k*(i+1); }).join(', ')+'.', 'That is '+g+' groups of '+k+'.', n+' split into groups of '+k+' makes '+g+' groups.']});
   }
 
@@ -597,7 +600,7 @@ var Engine = (function(){
         {text:fname(k, n), val:[k, n]}, bad); }
     var good = {pic:{type:'frac', shape:'rect', n:n, k:0}, text:'equal parts', picOnly:true, val:'equal'};
     return choiceQ({rng:rng, sub:'example', code:'2.3(D)', text:'Which one shows '+FW[n][1]+'?', n:n, answer:0,
-      hint:FW[n][1].charAt(0).toUpperCase()+FW[n][1].slice(1)+' means '+n+' EQUAL parts. Check the count and that all parts are the same size.',
+      hint:'Count the parts in each one. Then check: are all the parts the same size?',
       steps:[FW[n][1]+' = '+n+' parts that are all the same size.', 'Parts that are not the same size are not '+FW[n][1]+', even if there are '+n+' of them.']},
       good, [{pic:{type:'frac', shape:'rect', n:n, k:0, unequal:true}, text:n+' parts that are not equal', picOnly:true, val:'unequal'},
              {pic:{type:'frac', shape:'rect', n:n === 8 ? 4 : n*2, k:0}, text:(n === 8 ? 4 : n*2)+' equal parts', picOnly:true, val:'other'}]);
@@ -606,15 +609,15 @@ var Engine = (function(){
     var pair = shuffle([2,4,8], rng).slice(0, 2), a = pair[0], b = pair[1], big = Math.min(a, b), shape = pick(['circle','rect'], rng);
     var steps = ['The more parts a whole is cut into, the smaller each part.', FW[Math.max(a,b)][1]+' cut the whole into '+Math.max(a,b)+' parts; '+FW[big][1]+' into '+big+'.', 'So one '+FW[big][0]+' is bigger than one '+FW[Math.max(a,b)][0]+'.'];
     if (tier === 1)
-      return choiceQ({rng:rng, sub:'biggerPic', code:'2.3(B)', text:'Same size wholes. Which shaded piece is bigger?', answer:0, hint:'Look at the shaded piece in each one.', steps:steps},
+      return choiceQ({rng:rng, sub:'biggerPic', code:'2.3(B)', text:'Both wholes are the same size. Which shaded piece is bigger?', answer:0, hint:'Count the equal parts in each whole. Which one is cut into fewer parts?', steps:steps},
         {pic:{type:'frac', shape:shape, n:big, k:1}, text:'one '+FW[big][0], val:big}, [{pic:{type:'frac', shape:shape, n:Math.max(a,b), k:1}, text:'one '+FW[Math.max(a,b)][0], val:Math.max(a,b)}]);
     if (tier === 2){ var thing = pick(['pizza','sandwich','pie','granola bar'], rng);
       return choiceQ({rng:rng, sub:'biggerWords', code:'2.3(B)', text:'Two '+thing+'s are the same size. One is cut into '+FW[a][1]+', the other into '+FW[b][1]+'. Which piece is bigger?', answer:0, expic:{type:'frac', shape:shape, n:big, k:1}, hint:'More parts means smaller parts.', steps:steps},
         {text:'one '+FW[big][0], val:big}, [{text:'one '+FW[Math.max(a,b)][0], val:Math.max(a,b)}], true); }
     var up = rng() < 0.5, ord = up ? [8,4,2] : [2,4,8], label = function(l){ return l.map(function(x){ return FW[x][1]; }).join(', '); };
     var perms = [[2,4,8],[2,8,4],[4,2,8],[4,8,2],[8,2,4],[8,4,2]].filter(function(l){ return l.join() !== ord.join(); });
-    return choiceQ({rng:rng, sub:'sizeOrder', code:'2.3(B)', text:'Same size wholes. Which list goes from the '+(up ? 'smallest piece to the biggest' : 'biggest piece to the smallest')+'?', order:up ? 'up' : 'down', answer:0,
-      hint:'Halves are the biggest pieces. Eighths are the smallest.', steps:['Halves: 2 parts. Fourths: 4 parts. Eighths: 8 parts.', 'More parts means smaller pieces.', (up ? 'Smallest to biggest: ' : 'Biggest to smallest: ')+label(ord)+'.']},
+    return choiceQ({rng:rng, sub:'sizeOrder', code:'2.3(B)', text:'The wholes are the same size. Which list goes from the '+(up ? 'smallest piece to the biggest' : 'biggest piece to the smallest')+'?', order:up ? 'up' : 'down', answer:0,
+      hint:'Which is cut into more parts: halves, fourths or eighths? Think about what that does to each piece.', steps:['Halves: 2 parts. Fourths: 4 parts. Eighths: 8 parts.', 'More parts means smaller pieces.', (up ? 'Smallest to biggest: ' : 'Biggest to smallest: ')+label(ord)+'.']},
       {text:label(ord), val:ord}, shuffle(perms, rng).slice(0, 2).map(function(l){ return {text:label(l), val:l}; }));
   }
   function fracWhole(rng, tier){
@@ -627,7 +630,7 @@ var Engine = (function(){
     var kk = ri(rng, Math.max(1, n-3), n+3), rel = kk > n ? 'more' : kk < n ? 'less' : 'equal';
     var C = [{text:'Less than 1 whole', val:'less'}, {text:'Exactly 1 whole', val:'equal'}, {text:'More than 1 whole', val:'more'}];
     var q = choiceQ({rng:rng, sub:'compareWhole', code:'2.3(C)', text:fname(kk, n).charAt(0).toUpperCase()+fname(kk, n).slice(1)+' is…', show:kk+' '+FW[n][1], showSize:'m', n:n, k:kk, expic:{type:'frac', shape:shape, n:n, k:kk, wholes:kk > n ? 2 : 1}, answer:0,
-      hint:n+' '+FW[n][1]+' make one whole. Is '+kk+' less, the same, or more?', steps:[n+' '+FW[n][1]+' make exactly 1 whole.', kk+' is '+(rel === 'equal' ? 'the same as' : rel+' than')+' '+n+'.', 'So '+fname(kk, n)+' is '+C.filter(function(c){ return c.val === rel; })[0].text.toLowerCase()+'.']},
+      hint:'How many '+FW[n][1]+' make one whole? Compare that with '+kk+'.', steps:[n+' '+FW[n][1]+' make exactly 1 whole.', kk+' is '+(rel === 'equal' ? 'the same as' : rel+' than')+' '+n+'.', 'So '+fname(kk, n)+' is '+C.filter(function(c){ return c.val === rel; })[0].text.toLowerCase()+'.']},
       C.filter(function(c){ return c.val === rel; })[0], C.filter(function(c){ return c.val !== rel; }), true);
     q.choices = C.map(function(c){ return q.choices.filter(function(x){ return x.val === c.val; })[0]; }); q.answer = q.choices.findIndex(function(c){ return c.ok; });
     return q;
@@ -653,7 +656,7 @@ var Engine = (function(){
     var ans = more ? n + d : n - d, place = d === 10 ? 'tens' : 'hundreds';
     return numQ({sub:'tenMore', code:'2.7(B)', text:'What is '+d+' '+(more ? 'more' : 'less')+' than '+fmt(n)+'?', show:d+' '+(more ? 'more' : 'less')+' than '+fmt(n)+' = ?', showSize:'m', answer:ans, n:n, d:d, more:more,
       expic:{type:'nline', from:Math.min(n, ans) - d, to:Math.max(n, ans) + d, step:0, labels:[n, ans], hops:[[n, ans, (more ? '+' : '−')+d]]},
-      hint:'Only the '+place+' change'+(d === 10 && digits(n).t === (more ? 9 : 0) ? ' (and here the hundreds change too)' : '')+'. Count '+(more ? 'up' : 'back')+' one '+(d === 10 ? 'ten' : 'hundred')+'.',
+      hint:(Math.floor(n/(d*10)) === Math.floor(ans/(d*10)) ? 'Only the '+place+' change.' : 'The '+place+' change, and so do the '+(d === 10 ? 'hundreds' : 'thousands')+'.')+' Count '+(more ? 'up' : 'back')+' one '+(d === 10 ? 'ten' : 'hundred')+'.',
       steps:[fmt(n)+' is '+expanded(n)+'.', (more ? 'Add ' : 'Take away ')+(d === 10 ? '1 ten' : '1 hundred')+': '+fmt(n)+' '+(more ? '+' : '−')+' '+d+' = '+fmt(ans)+'.']});
   }
   var UNK_STORIES = [
@@ -722,7 +725,7 @@ var Engine = (function(){
     var swap = (v%10)*10 + Math.floor(v/10);
     if (tier === 1)
       return choiceQ({rng:rng, sub:'centSign', code:'2.5(B)', text:'Which shows how much money this is?', pic:{type:'coins', coins:cs}, total:v, answer:0,
-        hint:'Count the coins. Then write the number with the cent sign ¢ after it.', steps:countSteps(cs).concat(['Written with the cent sign: '+cents(v)+'.'])},
+        hint:'Count the coins first. Then look at each sign: ¢ means cents, $ means dollars.', steps:countSteps(cs).concat(['Written with the cent sign: '+cents(v)+'.'])},
         {text:cents(v)}, [{text:'$'+v}, {text:cents(swap)}]);
     if (tier === 2)
       return choiceQ({rng:rng, sub:'dollarSign', code:'2.5(B)', text:'Which shows how much money this is?', pic:{type:'coins', coins:cs}, total:v, answer:0,
@@ -796,8 +799,8 @@ var Engine = (function(){
   function finProduce(rng, tier){
     if (tier < 3) return scen(rng, {rng:rng, sub:'producer', code:'2.11(F)'}, tier === 1 ? PROD_BANK.slice(0, 4) : PROD_BANK.slice(4));
     var m = pick(MAKE, rng), parts = m[1].map(function(p){ return [p[0], ri(rng, p[1], p[2])]; }), tot = parts.reduce(function(a, p){ return a + p[1]; }, 0);
-    return numQ({sub:'cost', code:'2.11(F)', text:'To make '+m[0]+' to sell, you buy '+parts.map(function(p){ return p[0]+' for $'+p[1]; }).join(', ').replace(/, ([^,]*)$/, ' and $1')+'. How much does it cost to make?', pre:'$', answer:tot, costs:parts.map(function(p){ return p[1]; }),
-      hint:'Add the cost of every thing you buy.', steps:['Add each cost: '+parts.map(function(p){ return '$'+p[1]; }).join(' + ')+' = $'+tot+'.', 'It costs $'+tot+' to make.']});
+    return numQ({sub:'cost', code:'2.11(F)', text:'To make '+m[0]+' to sell, you buy '+parts.map(function(p){ return p[0]+' for $'+p[1]; }).join(', ').replace(/, ([^,]*)$/, ' and $1')+'. What is the total cost to make them?', pre:'$', answer:tot, costs:parts.map(function(p){ return p[1]; }),
+      hint:'Find the cost of each thing you buy. How can you put them together?', steps:['Add each cost: '+parts.map(function(p){ return '$'+p[1]; }).join(' + ')+' = $'+tot+'.', 'It costs $'+tot+' to make.']});
   }
 
   /* ---- 2.8 shapes and solids ---- */
@@ -842,7 +845,7 @@ var Engine = (function(){
     var s = pick(SOLIDS, rng);
     if (tier === 1){ var others = shuffle(SOLIDS.filter(function(x){ return x !== s && !(s === 'cube' && x === 'rectangular prism') && !(s === 'rectangular prism' && x === 'cube'); }), rng).slice(0, 2);
       return choiceQ({rng:rng, sub:'solidName', code:'2.8(B)', text:'What is this solid called?', pic:{type:'solid', name:s}, solid:s, answer:0,
-        hint:'Look for flat faces, curved surfaces and points.', steps:['Look at its faces: '+(SOLID[s].faces ? SOLID[s].faces+' flat face'+(SOLID[s].faces > 1 ? 's' : '') : 'no flat faces')+(SOLID[s].roll ? ', and it can roll' : '')+'.', 'It is a '+s+'.']},
+        hint:'Look at the faces. What shape are they, and how many? Can it roll?', steps:['Look at its faces: '+(SOLID[s].faces ? SOLID[s].faces+' flat face'+(SOLID[s].faces > 1 ? 's' : '') : 'no flat faces')+(SOLID[s].roll ? ', and it can roll' : '')+'.', 'It is a '+s+'.']},
         {text:s, val:s}, others.map(function(x){ return {text:x, val:x}; })); }
     if (tier === 2){ var Q = pick(SOLID_Q, rng), good = SOLIDS.filter(Q[1])[0], bad = shuffle(SOLIDS.filter(function(x){ return !Q[1](x) && !(good === 'cube' && x === 'rectangular prism'); }), rng).slice(0, 2);
       return choiceQ({rng:rng, sub:'solidAttr', code:'2.8(B)', text:Q[0], q:Q[0], answer:0, hint:'Think about faces: flat or curved? How many?', steps:[Q[2]]},
@@ -918,7 +921,7 @@ var Engine = (function(){
   var EST = [['a pencil','7 inches',['7 feet','7 yards']], ['a door','7 feet',['7 inches','7 centimeters']], ['a car','4 yards',['4 inches','4 centimeters']], ['a paper clip','3 centimeters',['3 feet','3 yards']], ['your hand','5 inches',['5 yards','5 feet']], ['a classroom','10 yards',['10 inches','10 centimeters']]];
   var RIB = [['ribbon','cut off'], ['rope','cut off'], ['string','used'], ['tape','used']];
   function lengthThink(rng, tier){
-    if (tier === 1){ var U = pick(UNIT_Q, rng); return choiceQ({rng:rng, sub:'unitSize', code:'2.9(B)', text:U[0], answer:0, hint:'The smaller the unit, the more of them you need.', steps:[U[3]]}, U[1], U[2]); }
+    if (tier === 1){ var U = pick(UNIT_Q, rng); return choiceQ({rng:rng, sub:'unitSize', code:'2.9(B)', text:U[0], answer:0, hint:'Picture lining up each one along it. Which one is smaller? Would you need more of it, or fewer?', steps:[U[3]]}, U[1], U[2]); }
     if (tier === 2){ var a = ri(rng,0,60), b = a + ri(rng,8,40), lo = Math.floor(a/10)*10, hi = Math.ceil(b/10)*10;
       if (hi - lo > 100) hi = lo + 100;
       return numQ({sub:'lineDistance', code:'2.9(C)', text:'How far is it from '+a+' to '+b+' on the number line?', pic:{type:'nline', from:lo, to:Math.max(hi, lo + 20), step:Math.max(hi, lo + 20) - lo > 60 ? 10 : 5, labels:[lo, Math.max(hi, lo + 20)], points:{A:a, B:b}}, answer:b - a, a:a, b:b, unit:'units',
@@ -926,8 +929,8 @@ var Engine = (function(){
         hint:'Point A is at '+a+'. Point B is at '+b+'. Count up from '+a+' to '+b+'.', steps:['A is at '+a+' and B is at '+b+'.', 'Count up from '+a+' to '+b+': '+b+' − '+a+' = '+(b - a)+'.', 'They are '+(b - a)+' units apart.']}); }
     if (rng() < 0.4){ var e = pick(EST, rng); return choiceQ({rng:rng, sub:'estimate', code:'2.9(E)', text:'About how long is '+e[0]+'?', answer:0, hint:'An inch is about the width of your thumb. A foot is a ruler. A yard is a big step.', steps:['Picture '+e[0]+' next to an inch, a foot and a yard.', 'The best estimate is '+e[1]+'.']}, e[1], e[2]); }
     var R = pick(RIB, rng), L = ri(rng,30,99), c = ri(rng,10,L-10), add = rng() < 0.35, unit = pick(['inches','centimeters','feet'], rng);
-    if (add) return numQ({sub:'lengthAdd', code:'2.9(E)', text:'One piece of '+R[0]+' is '+L+' '+unit+' long. Another is '+c+' '+unit+' long. How long are they end to end?', answer:L + c, unit:unit, a:L, b:c, op:'+', hint:'End to end means put them together. Add.', steps:['Put them together: '+L+' + '+c+' = '+(L + c)+'.', 'Together they are '+(L + c)+' '+unit+'.']});
-    return numQ({sub:'lengthSub', code:'2.9(E)', text:'A piece of '+R[0]+' is '+L+' '+unit+' long. '+c+' '+unit+' are '+R[1]+'. How long is it now?', answer:L - c, unit:unit, a:L, b:c, op:'−', hint:'Some was '+R[1]+', so it gets shorter. Subtract.', steps:[L+' − '+c+' = '+(L - c)+'.', 'It is '+(L - c)+' '+unit+' long now.']});
+    if (add) return numQ({sub:'lengthAdd', code:'2.9(E)', text:'One piece of '+R[0]+' is '+L+' '+unit+' long. Another is '+c+' '+unit+' long. How long are they end to end?', answer:L + c, unit:unit, a:L, b:c, op:'+', hint:'End to end means put them together. Will it be longer or shorter?', steps:['Put them together: '+L+' + '+c+' = '+(L + c)+'.', 'Together they are '+(L + c)+' '+unit+'.']});
+    return numQ({sub:'lengthSub', code:'2.9(E)', text:'A piece of '+R[0]+' is '+L+' '+unit+' long. '+c+' '+unit+' are '+R[1]+'. How long is it now?', answer:L - c, unit:unit, a:L, b:c, op:'−', hint:'Some was '+R[1]+'. Will it be longer or shorter now?', steps:[L+' − '+c+' = '+(L - c)+'.', 'It is '+(L - c)+' '+unit+' long now.']});
   }
   function area(rng, tier){
     var r = ri(rng,2,tier === 1 ? 4 : 5), c = ri(rng,2,tier === 1 ? 5 : 7);
@@ -965,8 +968,8 @@ var Engine = (function(){
     var o = i, idx = shuffle([0,1,2,3], rng); i = idx[0]; j = idx[1];
     var pic = {type:'bar', title:d.title, cats:d.cats, vals:d.vals, step:1};
     if (mode === 'more' || mode === 'fewer'){ var hi = d.vals[i] >= d.vals[j] ? i : j, lo = hi === i ? j : i;
-      return numQ({sub:'graphDiff', code:'2.10(C)', text:'How many '+(mode === 'more' ? 'more chose '+d.cats[hi]+' than '+d.cats[lo] : 'fewer chose '+d.cats[lo]+' than '+d.cats[hi])+'?', pic:pic, answer:d.vals[hi] - d.vals[lo], hi:hi, lo:lo,
-        hint:'Find both numbers on the graph. Subtract the smaller from the bigger.', steps:[d.cats[hi]+': '+d.vals[hi]+'. '+d.cats[lo]+': '+d.vals[lo]+'.', d.vals[hi]+' − '+d.vals[lo]+' = '+(d.vals[hi] - d.vals[lo])+'.']}); }
+      return numQ({sub:'graphDiff', code:'2.10(C)', text:'How many '+(mode === 'more' ? 'more people chose '+d.cats[hi]+' than '+d.cats[lo] : 'fewer people chose '+d.cats[lo]+' than '+d.cats[hi])+'?', pic:pic, answer:d.vals[hi] - d.vals[lo], hi:hi, lo:lo,
+        hint:'Find both numbers on the graph. How far apart are they?', steps:[d.cats[hi]+': '+d.vals[hi]+'. '+d.cats[lo]+': '+d.vals[lo]+'.', d.vals[hi]+' − '+d.vals[lo]+' = '+(d.vals[hi] - d.vals[lo])+'.']}); }
     if (mode === 'total') return numQ({sub:'graphSum', code:'2.10(C)', text:'How many chose '+d.cats[i]+' or '+d.cats[j]+' in all?', pic:pic, answer:d.vals[i] + d.vals[j], i:i, j:j,
       hint:'Find both numbers on the graph and add them.', steps:[d.cats[i]+': '+d.vals[i]+'. '+d.cats[j]+': '+d.vals[j]+'.', d.vals[i]+' + '+d.vals[j]+' = '+(d.vals[i] + d.vals[j])+'.']});
     if (mode === 'predict'){ var add = ri(rng,1,5);
@@ -1293,8 +1296,31 @@ if (typeof module !== 'undefined') module.exports = Engine;
 
   /* ---- read aloud (browser's own voice) ---- */
   function speakable(t){ return String(t).replace(/−/g,' minus ').replace(/\+/g,' plus ').replace(/ < /g,' is less than ').replace(/ > /g,' is greater than ').replace(/☐/g,' box ').replace(/=\s*\?/g,' equals what number?').replace(/\?(?=\s*\+)/g,'what number').replace(/=/g,' equals ').replace(/¢/g,' cents'); }
-  function say(t){ if (!('speechSynthesis' in window)) return; speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(speakable(t)); u.rate = 0.9; u.lang = 'en-US'; speechSynthesis.speak(u); }
-  function applyRead(){ $('readBtn').classList.toggle('hide', !S.settings.read || !('speechSynthesis' in window));
+  // Read-aloud: sentences recorded ahead of time (voice/index.json, made with Google's free voice) play as clips;
+  // anything else (numbers, names) uses the tablet's own voice. Nothing is sent anywhere while he plays.
+  var VOICE = null, voiceRun = 0, voiceAudio = null;
+  function loadVoice(){ if (VOICE || !window.fetch) return; VOICE = {};
+    fetch('voice/index.json').then(function(r){ return r.json(); }).then(function(ix){ VOICE = ix;
+      Object.keys(ix).forEach(function(k){ fetch('voice/' + ix[k]).catch(function(){}); });   // keeps them for offline
+    }).catch(function(){ VOICE = null; }); }
+  function stopVoice(){ voiceRun++; if (voiceAudio){ voiceAudio.pause(); voiceAudio = null; } if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+  function sentences(t){ return String(t).replace(/^\s*Tip:\s*/, '').split(/(?<=[.?!])\s+/).map(function(x){ return x.trim(); }).filter(Boolean); }
+  function say(t){
+    stopVoice(); var run = voiceRun, parts = sentences(t), i = 0;
+    function next(){
+      if (run !== voiceRun || i >= parts.length) return;
+      var p = parts[i++], clip = VOICE && VOICE[p];
+      if (clip){ var a = new Audio('voice/' + clip); voiceAudio = a; a.onended = next; a.onerror = function(){ tablet(p); }; a.play().catch(function(){ tablet(p); }); }
+      else tablet(p);
+    }
+    function tablet(p){
+      if (run !== voiceRun) return;
+      if (!('speechSynthesis' in window)) return next();
+      var u = new SpeechSynthesisUtterance(speakable(p)); u.rate = 0.9; u.lang = 'en-US'; u.onend = next; u.onerror = next; speechSynthesis.speak(u);
+    }
+    next();
+  }
+  function applyRead(){ if (S.settings.read) loadVoice(); $('readBtn').classList.toggle('hide', !S.settings.read || !('speechSynthesis' in window));
     $('readToggle').setAttribute('aria-pressed', S.settings.read ? 'true' : 'false');
     $('readToggle').textContent = 'Read-aloud button: ' + (S.settings.read ? 'on' : 'off'); }
 
@@ -1719,7 +1745,7 @@ if (typeof module !== 'undefined') module.exports = Engine;
     $('qLabel').textContent = label(spec);
     var x = S.sessions[S.sessions.length-1];
     $('qCount').textContent = spec.placement ? 'Question '+(S.strands[spec.sid].placing.n+1)+' of 4 at this level' : (x ? 'Today: '+x.right+' right' : '');
-    $('feedback').textContent = ''; $('helpBox').classList.add('hide'); $('helpBox').innerHTML = '';
+    stopVoice(); $('feedback').textContent = ''; $('helpBox').classList.add('hide'); $('helpBox').innerHTML = '';
     $('nextBtn').classList.add('hide'); $('likeBtn').classList.add('hide');
     $('helpBtn').classList.toggle('hide', !!spec.placement);
     drawPrompt();
@@ -1840,7 +1866,7 @@ if (typeof module !== 'undefined') module.exports = Engine;
   /* ---- events ---- */
   $('momentGo').onclick = function(){ if (momentExtend){ E.extendSession(S); save(); momentExtend = false; return next(); } momentGo(); };
   $('momentStop').onclick = function(){ home(); };
-  $('homeBtn').onclick = function(){ if ('speechSynthesis' in window) speechSynthesis.cancel(); home(); };
+  $('homeBtn').onclick = function(){ stopVoice(); home(); };
   $('nextBtn').onclick = after;
   $('likeBtn').onclick = function(){
     E.noteHelp(S, cur.q.sid, cur.q.level, 'like'); save(); var c = cur, ev = c.events || [];
