@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Math Climb">
-<title>Math Climb · Grade 2 math</title>
+<title>Math Climb · Kindergarten and grade 2 math</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <!--
@@ -86,6 +86,7 @@ button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
 .pad button{font-size:var(--m);min-height:84px;border-radius:18px;border:3px solid var(--muted);background:var(--card);font-weight:700}
 .pad .go{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .choices{display:grid;gap:12px;margin-top:16px}
+@media (orientation:landscape){ .prompt.side{display:grid;grid-template-columns:minmax(0,3fr) minmax(200px,2fr);column-gap:20px;align-items:start} .prompt.side>*{grid-column:1/-1} .prompt.side>.pic{grid-column:1} .prompt.side>#choices{grid-column:2;grid-template-columns:1fr} }
 .choices.grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 .choices button{text-align:left;font-size:var(--s);min-height:76px;padding:12px 18px;border-radius:16px;border:3px solid var(--muted);background:var(--card)}
 .choices.grid button{text-align:center;font-size:var(--m);font-weight:600}
@@ -107,6 +108,7 @@ table.rep tr.trailrow td{background:var(--fill);font-weight:700}
 input[type=text]{font:inherit;font-size:var(--s);padding:10px 14px;border:2px solid var(--muted);border-radius:12px;min-height:56px;width:16em;max-width:100%;background:var(--card);color:var(--ink)}
 .toggle[aria-pressed=true]{border-color:var(--ink);border-width:5px}
 .hide{display:none!important}
+.gradesw{display:flex;gap:8px;margin-left:auto}
 </style>
 </head>
 <body>
@@ -115,7 +117,10 @@ input[type=text]{font:inherit;font-size:var(--s);padding:10px 14px;border:2px so
 <section id="home" class="screen on" aria-label="Home">
   <div class="bar">
     <h1 id="hello">Math Climb</h1>
-    <span class="muted">Grade 2 math</span>
+    <span class="gradesw" role="group" aria-label="Grade">
+      <button id="gradeK" class="btn small toggle" data-g="K" aria-pressed="false">Kinder</button>
+      <button id="grade2" class="btn small toggle" data-g="2" aria-pressed="true">Grade 2</button>
+    </span>
   </div>
   <div class="stack">
     <img id="mapArt" class="mapart" src="trail-map.webp" alt="" width="1376" height="768">
@@ -225,9 +230,15 @@ input[type=text]{font:inherit;font-size:var(--s);padding:10px 14px;border:2px so
       <ul id="needsList" class="stack" style="padding-left:1.2em"></ul>
     </div>
 
+    <div id="grownUpCard" class="card stack hide">
+      <h2>Do these with her, away from the screen</h2>
+      <p class="muted">Parts of the kindergarten TEKS a tapping app can't check. The trails get her ready; these need real objects, talk, or a pencil.</p>
+      <ul id="grownUpList" class="stack" style="padding-left:1.2em"></ul>
+    </div>
+
     <div class="card stack">
       <h2>The standards, word for word</h2>
-      <p class="muted">19 TAC §111.4(b)(2)-(11), Mathematics, Grade 2, Adopted 2012. TEA grade 2 TEKS, revised June 2024, pages 8-9.</p>
+      <p id="teksSource" class="muted">19 TAC §111.4(b)(2)-(11), Mathematics, Grade 2, Adopted 2012. TEA grade 2 TEKS, revised June 2024, pages 8-9.</p>
       <div id="teksQuotes" class="stack"></div>
     </div>
   </div>
@@ -247,7 +258,19 @@ var Engine = (function(){
     "2.8": {"intro": "(8) Geometry and measurement. The student applies mathematical process standards to analyze attributes of two-dimensional shapes and three-dimensional solids to develop generalizations about their properties. The student is expected to:", "items": {"2.8(A)": "create two-dimensional shapes based on given attributes, including number of sides and vertices;", "2.8(B)": "classify and sort three-dimensional solids, including spheres, cones, cylinders, rectangular prisms (including cubes as special rectangular prisms), and triangular prisms, based on attributes using formal geometric language;", "2.8(C)": "classify and sort polygons with 12 or fewer sides according to attributes, including identifying the number of sides and number of vertices;", "2.8(D)": "compose two-dimensional shapes and three-dimensional solids with given properties or attributes; and", "2.8(E)": "decompose two-dimensional shapes such as cutting out a square from a rectangle, dividing a shape in half, or partitioning a rectangle into identical triangles and identify the resulting geometric parts."}},
     "2.9": {"intro": "(9) Geometry and measurement. The student applies mathematical process standards to select and use units to describe length, area, and time. The student is expected to:", "items": {"2.9(A)": "find the length of objects using concrete models for standard units of length;", "2.9(B)": "describe the inverse relationship between the size of the unit and the number of units needed to equal the length of an object;", "2.9(C)": "represent whole numbers as distances from any given location on a number line;", "2.9(D)": "determine the length of an object to the nearest marked unit using rulers, yardsticks, meter sticks, or measuring tapes;", "2.9(E)": "determine a solution to a problem involving length, including estimating lengths;", "2.9(F)": "use concrete models of square units to find the area of a rectangle by covering it with no gaps or overlaps, counting to find the total number of square units, and describing the measurement using a number and the unit; and", "2.9(G)": "read and write time to the nearest one-minute increment using analog and digital clocks and distinguish between a.m. and p.m."}},
     "2.10": {"intro": "(10) Data analysis. The student applies mathematical process standards to organize data to make it useful for interpreting information and solving problems. The student is expected to:", "items": {"2.10(A)": "explain that the length of a bar in a bar graph or the number of pictures in a pictograph represents the number of data points for a given category;", "2.10(B)": "organize a collection of data with up to four categories using pictographs and bar graphs with intervals of one or more;", "2.10(C)": "write and solve one-step word problems involving addition or subtraction using data represented within pictographs and bar graphs with intervals of one; and", "2.10(D)": "draw conclusions and make predictions from information in a graph."}},
-    "2.11": {"intro": "(11) Personal financial literacy. The student applies mathematical process standards to manage one's financial resources effectively for lifetime financial security. The student is expected to:", "items": {"2.11(A)": "calculate how money saved can accumulate into a larger amount over time;", "2.11(B)": "explain that saving is an alternative to spending;", "2.11(C)": "distinguish between a deposit and a withdrawal;", "2.11(D)": "identify examples of borrowing and distinguish between responsible and irresponsible borrowing;", "2.11(E)": "identify examples of lending and use concepts of benefits and costs to evaluate lending decisions; and", "2.11(F)": "differentiate between producers and consumers and calculate the cost to produce a simple item."}}};
+    "2.11": {"intro": "(11) Personal financial literacy. The student applies mathematical process standards to manage one's financial resources effectively for lifetime financial security. The student is expected to:", "items": {"2.11(A)": "calculate how money saved can accumulate into a larger amount over time;", "2.11(B)": "explain that saving is an alternative to spending;", "2.11(C)": "distinguish between a deposit and a withdrawal;", "2.11(D)": "identify examples of borrowing and distinguish between responsible and irresponsible borrowing;", "2.11(E)": "identify examples of lending and use concepts of benefits and costs to evaluate lending decisions; and", "2.11(F)": "differentiate between producers and consumers and calculate the cost to produce a simple item."}},
+    "K.2": {"intro":"(2) Number and operations. The student applies mathematical process standards to understand how to represent and compare whole numbers, the relative position and magnitude of whole numbers, and relationships within the numeration system. The student is expected to:","items":{"K.2(A)":"count forward and backward to at least 20 with and without objects;","K.2(B)":"read, write, and represent whole numbers from 0 to at least 20 with and without objects or pictures;","K.2(C)":"count a set of objects up to at least 20 and demonstrate that the last number said tells the number of objects in the set regardless of their arrangement or order;","K.2(D)":"recognize instantly the quantity of a small group of objects in organized and random arrangements;","K.2(E)":"generate a set using concrete and pictorial models that represents a number that is more than, less than, and equal to a given number up to 20;","K.2(F)":"generate a number that is one more than or one less than another number up to at least 20;","K.2(G)":"compare sets of objects up to at least 20 in each set using comparative language;","K.2(H)":"use comparative language to describe two numbers up to 20 presented as written numerals; and","K.2(I)":"compose and decompose numbers up to 10 with objects and pictures."}},
+    "K.3": {"intro":"(3) Number and operations. The student applies mathematical process standards to develop an understanding of addition and subtraction situations in order to solve problems. The student is expected to:","items":{"K.3(A)":"model the action of joining to represent addition and the action of separating to represent subtraction;","K.3(B)":"solve word problems using objects and drawings to find sums up to 10 and differences within 10; and","K.3(C)":"explain the strategies used to solve problems involving adding and subtracting within 10 using spoken words, concrete and pictorial models, and number sentences."}},
+    "K.4": {"intro":"(4) Number and operations. The student applies mathematical process standards to identify coins in order to recognize the need for monetary transactions.","items":{"K.4":"The student is expected to identify U.S. coins by name, including pennies, nickels, dimes, and quarters."}},
+    "K.5": {"intro":"(5) Algebraic reasoning. The student applies mathematical process standards to identify the pattern in the number word list.","items":{"K.5":"The student is expected to recite numbers up to at least 100 by ones and tens beginning with any given number."}},
+    "K.6": {"intro":"(6) Geometry and measurement. The student applies mathematical process standards to analyze attributes of two-dimensional shapes and three-dimensional solids to develop generalizations about their properties. The student is expected to:","items":{"K.6(A)":"identify two-dimensional shapes, including circles, triangles, rectangles, and squares as special rectangles;","K.6(B)":"identify three-dimensional solids, including cylinders, cones, spheres, and cubes, in the real world;","K.6(C)":"identify two-dimensional components of three-dimensional objects;","K.6(D)":"identify attributes of two-dimensional shapes using informal and formal geometric language interchangeably;","K.6(E)":"classify and sort a variety of regular and irregular two- and three-dimensional figures regardless of orientation or size; and","K.6(F)":"create two-dimensional shapes using a variety of materials and drawings."}},
+    "K.7": {"intro":"(7) Geometry and measurement. The student applies mathematical process standards to directly compare measurable attributes. The student is expected to:","items":{"K.7(A)":"give an example of a measurable attribute of a given object, including length, capacity, and weight; and","K.7(B)":"compare two objects with a common measurable attribute to see which object has more of/less of the attribute and describe the difference."}},
+    "K.8": {"intro":"(8) Data analysis. The student applies mathematical process standards to collect and organize data to make it useful for interpreting information. The student is expected to:","items":{"K.8(A)":"collect, sort, and organize data into two or three categories;","K.8(B)":"use data to create real-object and picture graphs; and","K.8(C)":"draw conclusions from real-object and picture graphs."}},
+    "K.9": {"intro":"(9) Personal financial literacy. The student applies mathematical process standards to manage one's financial resources effectively for lifetime financial security. The student is expected to:","items":{"K.9(A)":"identify ways to earn income;","K.9(B)":"differentiate between money received as income and money received as gifts;","K.9(C)":"list simple skills required for jobs; and","K.9(D)":"distinguish between wants and needs and identify income as a source to meet one's wants and needs."}}};
+  /* Kindergarten: 19 TAC §111.2(b)(2)-(9), TEA kindergarten TEKS, revised June 2024; test 10 checks these against the saved text too.
+     K_GROWNUP lists the parts a tapping app cannot check honestly; the parent page shows them as things to do together. */
+  var TEKS_K_SOURCE = "19 TAC §111.2(b)(2)-(9), Mathematics, Kindergarten, Adopted 2012. TEA kindergarten TEKS, revised June 2024.";
+  var K_GROWNUP = [["K.2(A), K.5","Count out loud together: up to 20 and back down, then by ones and by tens to 100, starting from any number (\"start at 37\")."],["K.2(B)","Write the numbers 0 to 20 with a pencil or crayon."],["K.2(E)","Make piles of real things: one with more, one with less, one the same as a number you say."],["K.3(C)","Ask her to tell you how she got an answer, with her fingers or toys."],["K.6(F)","Make shapes with sticks, string, or play dough, and draw them."],["K.7(A)","Pick up a toy and ask: how long is it? how heavy? how much could it hold?"],["K.8(A), K.8(B)","Sort real toys into two or three groups, then line them up to make a real-object graph."],["K.9(C)","Talk about what someone needs to know to do a job, like a cook or a nurse."]];
   var RULES = {
     placeQs:4, placePass:3, placeMiss:2, placeTiers:[2,2,3,3],
     window:10, needRight:8, needTop:5, needDays:2, perDay:3,
@@ -981,9 +1004,374 @@ var Engine = (function(){
       {text:d.cats[best], val:best}, shuffle(d.cats.map(function(c, k){ return {text:c, val:k}; }).filter(function(x){ return x.val !== best; }), rng).slice(0, 2));
   }
 
+  /* ===== KINDERGARTEN question makers: 19 TAC §111.2(b), TEA kindergarten TEKS, revised June 2024 =====
+     She can't read yet. Every question carries q.say (what the tablet reads aloud), and every choice is a
+     picture or a numeral. Pictures are drawn by the UI from the spec: objs, shape2d, thing, coin1, kgraph, towers, scale. */
+  var KTHING = [['dot','dots'],['star','stars'],['heart','hearts'],['block','blocks']];
+  var KSTORY = {dot:['marble','marbles'], star:['star sticker','star stickers'], heart:['heart sticker','heart stickers'], block:['block','blocks']};
+  function kn(n, t){ return n+' '+(n === 1 ? t[0] : t[1]); }
+  function seq(a, b){ var r = [], i; if (a <= b) for (i=a;i<=b;i++) r.push(i); else for (i=a;i>=b;i--) r.push(i); return r; }
+  function upTo(n){ return n <= 6 ? seq(1, n).join(', ') : '1, 2, 3, … '+n; }
+  function seed(rng){ return ri(rng, 1, 999999); }
+  // numeral buttons in counting order: the answer, any mix-ups named in extra, then near numbers
+  function numPick(o, ans, lo, hi, extra, near){
+    var rng = o.rng, seen = {}, bad = []; seen[ans] = 1;
+    (extra || []).forEach(function(x){ if (bad.length < 2 && !seen[x] && x >= 0){ seen[x] = 1; bad.push(x); } });
+    shuffle((near || [1,-1,2,-2]).map(function(d){ return ans + d; }), rng).concat([ans+3, ans-3, ans+4]).forEach(function(x){ if (bad.length < 2 && !seen[x] && x >= lo && x <= hi){ seen[x] = 1; bad.push(x); } });
+    var q = choiceQ(o, {text:String(ans), val:ans}, bad.map(function(x){ return {text:String(x), val:x}; }), true);
+    q.choices.sort(function(a, b){ return a.val - b.val; });
+    q.answer = q.choices.findIndex(function(c){ return c.ok; });
+    return q;
+  }
+
+  /* ---- K.2 numbers to 20 ---- */
+  function kCount(rng, tier){
+    var k = rng();
+    if (tier > 1 && k < 0.3){ // count on or back (K.2(A))
+      var back = rng() < (tier === 3 ? 0.6 : 0.4), a = back ? ri(rng, 4, 20) : ri(rng, 1, 17), s = back ? [a, a-1, a-2] : [a, a+1, a+2], ans = back ? a-3 : a+3;
+      return numPick({rng:rng, sub:'kCountSeq', code:'K.2(A)', text:(back ? 'Count back.' : 'Count on.')+' What number comes next?', show:s.join(', ')+', ?', seq:s, back:back,
+        say:(back ? 'Count back. ' : 'Count on. ')+s.join(', ')+'. What number comes next?',
+        hint:back ? 'Counting back, each number is one less. What comes just before '+s[2]+'?' : 'Counting on, each number is one more. What comes just after '+s[2]+'?',
+        steps:[s.join(', ')+', '+ans+'.', 'The next number is '+ans+'.']}, ans, 0, 20, [back ? s[2]+1 : s[2]-1]);
+    }
+    var t = pick(KTHING, rng), r = tier === 1 ? [1, 7] : tier === 2 ? [5, 12] : [10, 20], n = ri(rng, r[0], r[1]);
+    if (tier > 1 && k < 0.45) return numPick({rng:rng, sub:'kSame', code:'K.2(C)', text:'Here are the same '+kn(n, t)+', moved around. How many '+t[1]+' are there now?', n:n,
+      pic:{type:'objs', thing:t[0], n:n, layout:'scatter', seed:seed(rng)},
+      say:'You counted '+kn(n, t)+'. Now they are moved around. How many '+t[1]+' are there now?',
+      hint:'Moving them around does not change how many there are.',
+      steps:['None were added. None were taken away.', 'There are still '+kn(n, t)+'.']}, n, 1, 20);
+    return numPick({rng:rng, sub:'kCount', code:'K.2(C)', text:'How many '+t[1]+'? Tap each one as you count.', n:n,
+      pic:{type:'objs', thing:t[0], n:n, layout:tier === 1 ? 'row' : 'scatter', seed:seed(rng), tap:true},
+      say:'How many '+t[1]+'? Tap each one as you count. The last number you say tells how many.',
+      hint:'Tap each '+t[0]+' one time, and say one number for each tap. The last number you say is how many.',
+      steps:['Count each '+t[0]+' one time: '+upTo(n)+'.', 'The last number is '+n+', so there '+(n === 1 ? 'is ' : 'are ')+kn(n, t)+'.']}, n, 1, 20);
+  }
+  function kQuick(rng, tier){
+    var lay = tier === 1 ? 'dice' : tier === 2 ? pick(['dice','scatter'], rng) : pick(['frame','scatter','dice'], rng);
+    var n = lay === 'dice' ? ri(rng, 1, 6) : lay === 'frame' ? ri(rng, 5, 10) : ri(rng, 2, tier === 2 ? 5 : 7);
+    return numPick({rng:rng, sub:'kQuick', code:'K.2(D)', text:'Look fast! How many dots?', n:n, flash:tier === 1 ? 3000 : 2000,
+      pic:{type:'objs', thing:'dot', n:n, layout:lay, seed:seed(rng)},
+      say:'Look fast! How many dots did you see?',
+      hint:lay === 'frame' ? 'A full row on the frame is 5. Then look at the other row.' : 'Look for a picture you know, like the dots on a dice. Or see a small group and another small group.',
+      steps:['There '+(n === 1 ? 'is 1 dot.' : 'are '+n+' dots.'), lay === 'frame' ? '5 on top and '+(n-5)+' on the bottom make '+n+'.' : lay === 'dice' ? 'That is the '+n+' on a dice.' : 'See two small groups, then put them together.']}, n, 1, 10);
+  }
+  function frameP(n, size){ return {type:'objs', thing:'dot', n:n, layout:'frame', size:size || 10}; }
+  function kNumeral(rng, tier){
+    var n = tier === 1 ? ri(rng, 0, 10) : tier === 2 ? ri(rng, 6, 16) : ri(rng, 11, 20), k = rng();
+    var how = n > 10 ? 'A full ten-frame is 10. 10 and '+(n-10)+' more make '+n+'.' : n === 0 ? 'No dots at all is zero, 0.' : 'There '+(n === 1 ? 'is 1 dot.' : 'are '+n+' dots.');
+    var hint = n > 10 ? 'A full ten-frame is 10. Start at 10 and count on.' : 'Count the dots. A full row of the frame is 5.';
+    if (tier === 3 && k < 0.4) return numQ({sub:'kWrite', code:'K.2(B)', text:'How many dots? Write the number.', pic:frameP(n), answer:n,
+      say:'How many dots? Write the number with the number buttons.', hint:hint, steps:[how, 'We write it '+n+'.']});
+    if (k < 0.55){
+      var others = shuffle([n+1, n-1, n+2, n-2].filter(function(x){ return x >= 0 && x <= 20; }), rng).slice(0, 2);
+      return choiceQ({rng:rng, sub:'kNumPic', code:'K.2(B)', text:'Which picture shows '+n+'?', show:String(n), n:n, say:'Which picture shows '+n+'?', hint:hint, steps:[how, 'That picture shows '+n+'.']},
+        {pic:frameP(n), text:n+' dots', picOnly:true}, others.map(function(x){ return {pic:frameP(x), text:x+' dots', picOnly:true}; }));
+    }
+    var flip = n > 11 && n < 20 ? [(n % 10)*10 + 1] : [];   // 14 and 41 get mixed up
+    return numPick({rng:rng, sub:'kPicNum', code:'K.2(B)', text:'How many dots? Tap the number.', pic:frameP(n), n:n, say:'How many dots? Tap the number.', hint:hint,
+      steps:[how, 'We write it '+n+'.']}, n, 0, 20, flip);
+  }
+  function kOneMore(rng, tier){
+    var more = rng() < 0.5, hi = tier === 1 ? 9 : tier === 2 ? 15 : 19, n = more ? ri(rng, 1, hi) : ri(rng, 2, hi+1), ans = more ? n+1 : n-1, w = more ? 'more' : 'less';
+    return numPick({rng:rng, sub:'kOneMore', code:'K.2(F)', text:'What is one '+w+' than '+n+'?', show:String(n), more:more, n:n, pic:frameP(n),
+      say:'What is one '+w+' than '+n+'?',
+      hint:more ? 'One more is the next number when you count. What comes after '+n+'?' : 'One less is the number just before. What comes before '+n+'?',
+      steps:[(more ? 'Count on from ' : 'Count back from ')+n+': '+n+', '+ans+'.', 'One '+w+' than '+n+' is '+ans+'.']}, ans, 0, 20, [more ? n-1 : n+1]);
+  }
+  function kCompare(rng, tier){
+    var k = rng(), hi = tier === 1 ? 10 : tier === 2 ? 12 : 20, t = pick(KTHING, rng), a, b, more, good, bad;
+    if (k < 0.4){ // two groups (K.2(G))
+      do { a = ri(rng, 1, hi); b = ri(rng, 1, hi); } while (a === b || (tier === 1 && Math.abs(a - b) < 3));
+      more = rng() < 0.6; good = more ? Math.max(a, b) : Math.min(a, b); bad = more ? Math.min(a, b) : Math.max(a, b);
+      // step 3: the bigger group is packed tight, so the one that looks bigger is not always the one with more
+      var P = function(x){ return {type:'objs', thing:t[0], n:x, layout:'row', tight:tier === 3 && x === Math.max(a, b)}; }, w = more ? 'more' : 'fewer';
+      return choiceQ({rng:rng, sub:'kMoreSet', code:'K.2(G)', text:'Which group has '+w+' '+t[1]+'?', more:more, say:'Which group has '+w+' '+t[1]+'? Tap it.',
+        hint:'Count each group. Or match them up, one from each group. The group with some left over has more.',
+        steps:['One group has '+kn(good, t)+'. The other has '+kn(bad, t)+'.', good+' is '+w+' than '+bad+'.']}, {pic:P(good), text:kn(good, t), picOnly:true}, [{pic:P(bad), text:kn(bad, t), picOnly:true}]);
+    }
+    if (k < 0.7){ // two numerals (K.2(H))
+      do { a = ri(rng, 0, hi); b = ri(rng, 0, hi); } while (a === b);
+      more = rng() < 0.5; good = more ? Math.max(a, b) : Math.min(a, b); bad = more ? Math.min(a, b) : Math.max(a, b);
+      var lo = Math.min(a, b), hi2 = Math.max(a, b);
+      return choiceQ({rng:rng, sub:'kMoreNum', code:'K.2(H)', text:'Which number is '+(more ? 'greater' : 'less')+'?', more:more,
+        say:'Which number is '+(more ? 'greater, more' : 'less')+'? '+a+', or '+b+'?',
+        hint:'Count from 0. The number you say first is less. The number you say later is greater.',
+        steps:['When you count, '+lo+' comes before '+hi2+'.', more ? hi2+' is greater than '+lo+'.' : lo+' is less than '+hi2+'.']}, String(good), [String(bad)]);
+    }
+    // more than, less than, the same as a number (K.2(E))
+    var n = ri(rng, 3, hi - 2), rel = tier === 1 ? 'same' : pick(['same','more','less'], rng), g, bads;
+    if (rel === 'same'){ g = n; bads = [n-1, n+1]; }
+    else if (rel === 'more'){ g = n + ri(rng, 1, 2); bads = [n, n-1]; }
+    else { g = n - ri(rng, 1, 2); bads = [n, n+1]; }
+    var phrase = rel === 'same' ? 'the same number as' : rel+' than', Q = function(x){ return {type:'objs', thing:t[0], n:x, layout:'row'}; };
+    return choiceQ({rng:rng, sub:'kSameSet', code:'K.2(E)', text:'Which group has '+phrase+' '+n+'?', show:String(n), rel:rel, n:n,
+      say:'Which group has '+phrase+' '+n+' '+t[1]+'?',
+      hint:'Count each group. Then think: is it '+n+', more than '+n+', or less than '+n+'?',
+      steps:['That group has '+kn(g, t)+'.', rel === 'same' ? g+' is the same as '+n+'.' : g+' is '+rel+' than '+n+'.']},
+      {pic:Q(g), text:kn(g, t), picOnly:true}, bads.map(function(x){ return {pic:Q(x), text:kn(x, t), picOnly:true}; }));
+  }
+  function kParts(rng, tier){
+    if (rng() < 0.4){ // fill the frame: make 5, then make 10
+      var whole = tier === 1 ? 5 : 10, k = ri(rng, 1, whole - 1);
+      return numPick({rng:rng, sub:'kMakeTen', code:'K.2(I)', text:'How many more dots make '+whole+'?', whole:whole, pic:frameP(k, whole),
+        say:'There are '+k+' dots. How many more dots make '+whole+'?', hint:'Count the empty boxes. Each one needs a dot.',
+        steps:['There are '+k+' dots and '+(whole - k)+' empty boxes.', k+' and '+(whole - k)+' make '+whole+'.']}, whole - k, 0, whole);
+    }
+    var n = tier === 1 ? ri(rng, 2, 5) : tier === 2 ? ri(rng, 3, 8) : ri(rng, 4, 10), a = ri(rng, 1, n - 1), b = n - a, form = tier === 1 ? 0 : ri(rng, 0, tier === 2 ? 1 : 2);
+    var show = form === 0 ? a+' + ? = '+n : form === 1 ? n+' = '+a+' + ?' : n+' = ? + '+b, ans = form === 2 ? a : b;
+    var say = form === 0 ? a+' and what number make '+n+'?' : form === 1 ? n+' is the same as '+a+' and what number?' : n+' is the same as what number and '+b+'?';
+    return numPick({rng:rng, sub:'kSplit', code:'K.2(I)', text:'What number goes in the box?', show:show, n:n,
+      pic:{type:'objs', thing:'dot', n:n, groups:[a, b], hide:tier === 3 ? (form === 2 ? 0 : 1) : null},
+      say:say, hint:'Start at '+(form === 2 ? b : a)+' and count on to '+n+'. How many did you count on?',
+      steps:[a+' and '+b+' make '+n+'.', 'The missing number is '+ans+'.']}, ans, 0, 10);
+  }
+
+  /* ---- K.3 adding and taking away within 10 ---- */
+  function kJoin(rng, tier){
+    var max = tier === 1 ? 5 : tier === 2 ? 8 : 10, t = pick(KTHING, rng), a, b;
+    if (rng() < 0.5){ a = ri(rng, 1, max - 1); b = ri(rng, 1, max - a);
+      return numPick({rng:rng, sub:'kJoin', code:'K.3(A)', text:'There '+(a === 1 ? 'is ' : 'are ')+kn(a, t)+'. '+b+' more '+(b === 1 ? 'is' : 'are')+' put in. How many '+t[1]+' now?', a:a, b:b, op:'+',
+        pic:{type:'objs', thing:t[0], n:a, add:b}, say:'There '+(a === 1 ? 'is ' : 'are ')+kn(a, t)+'. '+b+' more '+(b === 1 ? 'is' : 'are')+' put in. How many '+t[1]+' are there now?',
+        hint:'Put them together. Count them all, or start at '+a+' and count on '+b+'.', steps:[a+' and '+b+' more make '+(a + b)+'.', a+' + '+b+' = '+(a + b)]}, a + b, 0, 10);
+    }
+    a = ri(rng, 2, max); b = ri(rng, 1, a - 1);
+    return numPick({rng:rng, sub:'kSeparate', code:'K.3(A)', text:'There are '+kn(a, t)+'. '+b+' '+(b === 1 ? 'is' : 'are')+' taken away. How many are left?', a:a, b:b, op:'-',
+      pic:{type:'objs', thing:t[0], n:a, cross:b}, say:'There are '+kn(a, t)+'. '+b+' '+(b === 1 ? 'is' : 'are')+' taken away. How many '+t[1]+' are left?',
+      hint:'The crossed-out ones are gone. Count the ones that are left.', steps:[a+' take away '+b+' leaves '+(a - b)+'.', a+' − '+b+' = '+(a - b)]}, a - b, 0, 10);
+  }
+  var KADD = ['You have {a} {T}. You get {b} more. How many {T} do you have now?', 'There are {a} {T} in a box. You put in {b} more. How many {T} are in the box now?'];
+  var KSUB = ['You have {a} {T}. You give {b} to a friend. How many {T} do you have left?', 'There are {a} {T} in a box. You take out {b}. How many {T} are in the box now?'];
+  function kStory(rng, tier){
+    var max = tier === 1 ? 5 : tier === 2 ? 8 : 10, t = pick(KTHING, rng), T = KSTORY[t[0]], add = rng() < 0.55, a, b;
+    if (add){ a = ri(rng, 2, max - 1); b = ri(rng, 1, max - a); } else { a = ri(rng, 2, max); b = ri(rng, 1, a - 1); }
+    var ans = add ? a + b : a - b, text = pick(add ? KADD : KSUB, rng).replace(/\{a\}/g, a).replace(/\{b\}/g, b).replace(/\{T\}/g, T[1]);
+    // step 1 shows every object; step 2 hides the first group in a box (start at a and count on); step 3 is the story alone
+    var p = tier === 3 ? null : add ? (tier === 1 ? {type:'objs', thing:t[0], n:a, add:b} : {type:'objs', thing:t[0], n:b, boxed:a}) : {type:'objs', thing:t[0], n:a, cross:b};
+    return numPick({rng:rng, sub:'kStory', code:'K.3(B)', text:text, a:a, b:b, op:add ? '+' : '-', pic:p, say:text,
+      hint:add ? (tier === 2 ? 'The box has '+a+' inside. Start at '+a+' and count on '+b+'.' : 'Start at '+a+' and count on '+b+'. Use your fingers if you like.') : 'Start with '+a+'. Take away '+b+'. Use your fingers if you like.',
+      steps:[add ? a+' and '+b+' more make '+ans+'.' : a+' take away '+b+' leaves '+ans+'.', a+(add ? ' + ' : ' − ')+b+' = '+ans]}, ans, 0, 10);
+  }
+  function eqs(a, op, b){ return op === '+' ? a+' + '+b+' = '+(a + b) : a+' − '+b+' = '+(a - b); }
+  function kSentence(rng, tier){
+    var t = pick(KTHING, rng), add = rng() < 0.5, a, b, k = rng();
+    if (add){ a = ri(rng, 1, 7); b = ri(rng, 1, 9 - a); } else { a = ri(rng, 3, 10); b = ri(rng, 1, a - 2); }
+    var good = eqs(a, add ? '+' : '-', b), c = add ? a + b : a - b;
+    if (tier === 3 && k < 0.4) good = add ? c+' = '+a+' + '+b : c+' = '+a+' − '+b;   // the answer first: = means "the same as"
+    var bad = add ? [eqs(a, '-', b) , eqs(a, '+', b + 1)] : [eqs(a, '+', b), eqs(a, '-', b + 1)];
+    if (add && a <= b) bad[0] = eqs(b + 1, '-', a);   // keep every sentence true; only one matches
+    var story = tier > 1 && k >= 0.4, T = KSTORY[t[0]];
+    var o = {rng:rng, sub:story ? 'kStorySent' : 'kMatchSent', code:'K.3(C)', a:a, b:b, op:add ? '+' : '-',
+      text:story ? (add ? 'You have '+a+' '+T[1]+'. You get '+b+' more.' : 'You have '+a+' '+T[1]+'. You give '+b+' away.')+' Which number sentence tells the story?' : 'Which number sentence matches the picture?',
+      pic:story ? null : add ? {type:'objs', thing:t[0], n:a, add:b} : {type:'objs', thing:t[0], n:a, cross:b},
+      hint:add ? 'The story puts '+a+' and '+b+' together. Look for a plus sign, +.' : 'The story takes '+b+' away from '+a+'. Look for a minus sign, −.',
+      steps:[add ? a+' and '+b+' more make '+c+'.' : a+' take away '+b+' leaves '+c+'.', 'The number sentence is '+good+'.'], stacked:true};
+    o.say = (story ? o.text.replace(' Which number sentence tells the story?', '') + ' Which number sentence tells the story?' : 'Which number sentence matches the picture?')+' '+[good].concat(bad).map(function(x){ return x.replace(/ \+ /g, ' plus ').replace(/ − /g, ' take away ').replace(/ = /g, ' is ')+'.'; }).sort().join(' ');
+    return choiceQ(o, good, bad);
+  }
+
+  /* ---- K.4 coins ---- */
+  var KCOINS = ['penny','nickel','dime','quarter'];
+  var KCOINHINT = {penny:'A penny is the brown coin.', nickel:'A nickel is a big silver coin with a smooth edge.', dime:'A dime is the smallest coin. It is silver.', quarter:'A quarter is the biggest silver coin.'};
+  function kCoin(rng, tier){
+    var c = pick(KCOINS, rng), others = shuffle(KCOINS.filter(function(x){ return x !== c; }), rng).slice(0, tier === 1 ? 1 : tier === 2 ? 2 : 3);
+    return choiceQ({rng:rng, sub:'kCoin', code:'K.4', text:'Which one is a '+c+'?', coin:c, say:'Which one is a '+c+'?', hint:KCOINHINT[c], steps:[KCOINHINT[c], 'This one is a '+c+'.']},
+      {pic:{type:'coin1', coin:c}, text:c, picOnly:true}, others.map(function(o){ return {pic:{type:'coin1', coin:o}, text:o, picOnly:true}; }));
+  }
+
+  /* ---- K.5 counting to 100 ---- */
+  function kOnes(rng, tier){
+    var hi = tier === 1 ? 30 : tier === 2 ? 60 : 100, cross = tier === 3 ? rng() < 0.6 : rng() < 0.25, a;
+    if (cross){ var d = ri(rng, 1, hi/10); a = d*10 - 3; } else a = ri(rng, 1, hi - 3);
+    var s = [a, a+1, a+2], ans = a + 3;
+    return numPick({rng:rng, sub:'kOnes', code:'K.5', text:'Count on by ones. What number comes next?', show:s.join(', ')+', ?', seq:s,
+      say:'Count on by ones. '+s.join(', ')+'. What number comes next?',
+      hint:ans % 10 === 0 ? 'After '+s[2]+' comes a new ten: '+words(ans)+'.' : 'Keep counting out loud. What comes after '+s[2]+'?',
+      steps:[s.join(', ')+', '+ans+'.', 'The next number is '+ans+'.']}, ans, 1, 100, ans % 10 === 0 ? [ans - 10] : []);
+  }
+  function kTens(rng, tier){
+    var a = tier === 1 ? 10*ri(rng, 1, 6) : tier === 2 ? 10*ri(rng, 0, 7) : ri(rng, 1, 69);
+    if (tier === 3 && a % 10 === 0) a += ri(rng, 1, 9);
+    var s = [a, a+10, a+20], ans = a + 30;
+    return numPick({rng:rng, sub:'kTens', code:'K.5', text:'Count by tens. What number comes next?', show:s.join(', ')+', ?', seq:s,
+      say:'Count by tens. '+s.join(', ')+'. What number comes next?',
+      hint:a % 10 ? 'Counting by tens, the ones stay '+(a % 10)+'. The tens go up by one.' : 'Counting by tens: 10, 20, 30, 40, 50 … What comes after '+s[2]+'?',
+      steps:[s.join(', ')+', '+ans+'.', 'Ten more than '+s[2]+' is '+ans+'.']}, ans, 0, 100, [s[2] + 1], [10, -10, 20]);
+  }
+
+  /* ---- K.6 shapes ---- */
+  function turn(pts, deg){ var a = deg*Math.PI/180, c = Math.cos(a), s = Math.sin(a);
+    return pts.map(function(p){ return [Math.round((50 + (p[0]-50)*c - (p[1]-50)*s)*10)/10, Math.round((50 + (p[0]-50)*s + (p[1]-50)*c)*10)/10]; }); }
+  function kShape(kind, rng, tier){ // points in a 0-100 box, all within 45 of the middle, so any turn stays inside
+    var sz = tier === 1 ? 1 : 0.6 + 0.4*rng(), deg = tier === 1 ? 0 : tier === 2 ? pick([0, 0, 45, 90], rng) : ri(rng, 0, 11)*15, h, w, pts;
+    if (kind === 'circle') return {type:'shape2d', kind:'circle', r:Math.round(42*sz)};
+    if (kind === 'square'){ h = 30*sz; pts = [[50-h,50-h],[50+h,50-h],[50+h,50+h],[50-h,50+h]]; }
+    else if (kind === 'rectangle'){ w = 40*sz; h = (tier === 1 ? 20 : ri(rng, 12, 24))*sz; pts = [[50-w,50-h],[50+w,50-h],[50+w,50+h],[50-w,50+h]]; }
+    else { // triangle: three points on a circle, at least 70 degrees apart, so no slivers; step 1 is the even kind
+      var A = tier === 1 ? [270, 30, 150] : (function(){ var x = ri(rng, 0, 359), y = x + ri(rng, 70, 150), z = y + ri(rng, 70, Math.min(150, 290 - (y - x))); return [x, y, z]; })();
+      pts = A.map(function(d){ var r = d*Math.PI/180; return [50 + 44*sz*Math.cos(r), 50 + 44*sz*Math.sin(r)]; });
+    }
+    return {type:'shape2d', kind:kind, pts:turn(pts, deg)};
+  }
+  var KSHAPES = ['circle','triangle','rectangle','square'];
+  function kShapes(rng, tier){
+    var k = rng();
+    if (k < 0.4){ // name (K.6(A)); step 3 asks for a rectangle and the only one is a square
+      var want = pick(KSHAPES, rng), sqIsRect = tier === 3 && want === 'rectangle' && rng() < 0.5;
+      var rightKind = sqIsRect ? 'square' : want, pool = KSHAPES.filter(function(x){ return x !== want && !(want === 'rectangle' && x === 'square') && !(want === 'square' && x === 'rectangle' && tier === 1); });
+      var wrong = shuffle(pool, rng).slice(0, tier === 1 ? 2 : 2);
+      return choiceQ({rng:rng, sub:'kShapeName', code:'K.6(A)', text:'Which one is a '+want+'?', want:want, say:'Which one is a '+want+'?',
+        hint:{circle:'A circle is round. It has no straight sides and no corners.', triangle:'A triangle has 3 straight sides and 3 corners.', rectangle:'A rectangle has 4 straight sides and 4 square corners. A square is a special rectangle.', square:'A square has 4 sides that are all the same length, and 4 square corners.'}[want],
+        steps:[sqIsRect ? 'This square has 4 sides and 4 square corners, so it is a rectangle too.' : 'This shape is a '+want+'.', 'It can be big or small, and turned any way. It is still a '+want+'.']},
+        {pic:kShape(rightKind, rng, tier), text:rightKind, picOnly:true}, wrong.map(function(x){ return {pic:kShape(x, rng, tier), text:x, picOnly:true}; }));
+    }
+    if (k < 0.7){ // attributes (K.6(D)), in everyday and math words
+      var Q = pick([['Which shape has 3 sides?', 'triangle', 'Count the straight sides.'], ['Which shape has no corners?', 'circle', 'Corners are where two sides meet. Which shape is round all the way?'],
+        ['Which shape has 3 corners, also called vertices?', 'triangle', 'A corner, or vertex, is where two sides meet. Count them.'], ['Which shape has 4 sides that are all the same length?', 'square', 'Look for 4 sides that match.']], rng);
+      var bad = Q[1] === 'square' ? ['rectangle', pick(['triangle','circle'], rng)] : shuffle(KSHAPES.filter(function(x){ return x !== Q[1]; }), rng).slice(0, 2);
+      return choiceQ({rng:rng, sub:'kShapeAttr', code:'K.6(D)', text:Q[0], want:Q[1], say:Q[0], hint:Q[2], steps:['The '+Q[1]+' is the one.', Q[0].replace('Which shape has', 'A '+Q[1]+' has').replace('?', '.')]},
+        {pic:kShape(Q[1], rng, tier), text:Q[1], picOnly:true}, bad.map(function(x){ return {pic:kShape(x, rng, tier), text:x, picOnly:true}; }));
+    }
+    // sort: three of one kind (any size, any turn), one of another (K.6(E))
+    var same = pick(['triangle','rectangle','circle'], rng), odd = pick(KSHAPES.filter(function(x){ return x !== same && !(same === 'rectangle' && x === 'square'); }), rng);
+    var three = [26, 34, 42].map(function(r){ return {pic:same === 'circle' ? {type:'shape2d', kind:'circle', r:r} : kShape(same, rng, Math.max(tier, 2)), text:same, picOnly:true}; });
+    return choiceQ({rng:rng, sub:'kOddOne', code:'K.6(E)', text:'Which one does not belong?', same:same, say:'Three of these are the same kind of shape. Which one does not belong?',
+      hint:'Big or small, turned or not, the shape keeps its name. Find the one that is a different kind.', steps:['Three are '+same+'s.', 'The '+odd+' does not belong.']},
+      {pic:kShape(odd, rng, Math.max(tier, 2)), text:odd, picOnly:true}, three);
+  }
+  var KSOLID = {sphere:['ball','orange'], cylinder:['can','drum'], cone:['party hat','traffic cone'], cube:['dice','ice cube']};
+  function kSolidReal(rng, tier){
+    var names = Object.keys(KSOLID), s = pick(names, rng), thing = pick(KSOLID[s], rng);
+    if (tier > 1 && rng() < 0.5) return choiceQ({rng:rng, sub:'kSolidOf', code:'K.6(B)', text:'What solid is this '+thing+' shaped like?', solid:s, thing:thing, pic:{type:'thing', name:thing},
+      say:'This is a '+thing+'. Which solid is it shaped like?', hint:'Look at its shape. Is it round all over? Does it have a point? Flat squares? Round ends?',
+      steps:['A '+thing+' is shaped like a '+s+'.']},
+      {pic:{type:'solid', name:s}, text:s, picOnly:true}, shuffle(names.filter(function(x){ return x !== s; }), rng).slice(0, 2).map(function(x){ return {pic:{type:'solid', name:x}, text:x, picOnly:true}; }));
+    var others = shuffle(names.filter(function(x){ return x !== s; }), rng).slice(0, tier === 1 ? 2 : 3);
+    return choiceQ({rng:rng, sub:'kSolidPick', code:'K.6(B)', text:'Which one is shaped like a '+s+'?', solid:s, say:'Which one is shaped like a '+s+'?',
+      hint:{sphere:'A sphere is round all over, like a ball.', cylinder:'A cylinder has two flat round ends, like a can.', cone:'A cone has a round bottom and a point on top.', cube:'A cube has 6 flat squares, like a dice.'}[s],
+      steps:['A '+thing+' is shaped like a '+s+'.']},
+      {pic:{type:'thing', name:thing}, text:thing, picOnly:true}, others.map(function(x){ var th = pick(KSOLID[x], rng); return {pic:{type:'thing', name:th}, text:th, picOnly:true}; }));
+  }
+  var KFACE = {can:'circle', drum:'circle', 'party hat':'circle', 'traffic cone':'circle', dice:'square', 'ice cube':'square', 'cereal box':'rectangle'};
+  function kFaces(rng, tier){
+    var thing = pick(Object.keys(KFACE), rng), face = KFACE[thing], where = face === 'rectangle' ? 'front' : 'bottom';
+    var pool = face === 'circle' ? ['triangle','square','rectangle'] : face === 'square' ? ['circle','triangle'] : ['circle','triangle'];
+    return choiceQ({rng:rng, sub:'kFaces', code:'K.6(C)', text:'Trace around the '+where+' of this '+thing+'. What flat shape do you get?', thing:thing, pic:{type:'thing', name:thing},
+      say:'If you trace around the '+where+' of this '+thing+', what flat shape do you get?', hint:'Think of pressing the '+where+' in paint and stamping it on paper. What shape is the stamp?',
+      steps:['The '+where+' of a '+thing+' is a '+face+'.']},
+      {pic:kShape(face, rng, 1), text:face, picOnly:true}, shuffle(pool, rng).slice(0, 2).map(function(x){ return {pic:kShape(x, rng, 1), text:x, picOnly:true}; }));
+  }
+
+  /* ---- K.7 compare two objects ---- */
+  var KHEAVY = ['ball','apple','dice','can'];
+  function kMeasure(rng, tier){
+    var k = rng(), a, b, more = rng() < 0.6;
+    if (k < 0.25){ do { a = ri(rng, 30, 100); b = ri(rng, 30, 100); } while (Math.abs(a - b) < (tier === 1 ? 30 : 12));
+      var w = more ? 'longer' : 'shorter', g = more ? Math.max(a, b) : Math.min(a, b), bd = more ? Math.min(a, b) : Math.max(a, b);
+      return choiceQ({rng:rng, sub:'kLonger', code:'K.7(B)', text:'Which pencil is '+w+'?', more:more, say:'Which pencil is '+w+'?', hint:'Line up the ends. Which one goes past the other?', steps:['The ends start at the same place.', 'This pencil goes '+(more ? 'farther' : 'less far')+', so it is '+w+'.']},
+        {pic:{type:'thing', name:'pencil', len:g, off:tier === 3 ? ri(rng, 0, 20) : 0}, text:w+' pencil', picOnly:true}, [{pic:{type:'thing', name:'pencil', len:bd, off:0}, text:'other pencil', picOnly:true}]);
+    }
+    if (k < 0.5){ do { a = ri(rng, 1, 8); b = ri(rng, 1, 8); } while (a === b || (tier === 1 && Math.abs(a - b) < 2));
+      if (tier === 3 && rng() < 0.5) return numPick({rng:rng, sub:'kTallerBy', code:'K.7(B)', text:'How many blocks taller is the tall tower?', pic:{type:'towers', h:[a, b]},
+        say:'How many blocks taller is the tall tower than the short tower?', hint:'Find where the short tower stops. Count the blocks on the tall tower above that.',
+        steps:['One tower has '+Math.max(a, b)+' blocks. The other has '+Math.min(a, b)+'.', 'The tall tower has '+Math.abs(a - b)+' more blocks, so it is '+Math.abs(a - b)+' blocks taller.']}, Math.abs(a - b), 1, 8);
+      var w2 = more ? 'taller' : 'shorter', g2 = more ? Math.max(a, b) : Math.min(a, b), b2 = more ? Math.min(a, b) : Math.max(a, b);
+      return choiceQ({rng:rng, sub:'kTaller', code:'K.7(B)', text:'Which tower is '+w2+'?', more:more, say:'Which tower is '+w2+'?', hint:'Stand them side by side. Which one goes up '+(more ? 'higher' : 'less high')+'?', steps:['This tower has '+g2+' blocks. The other has '+b2+'.', 'So it is '+w2+'.']},
+        {pic:{type:'towers', h:[g2]}, text:g2+' blocks', picOnly:true}, [{pic:{type:'towers', h:[b2]}, text:b2+' blocks', picOnly:true}]);
+    }
+    if (k < 0.75){ var two = shuffle(KHEAVY.slice(), rng).slice(0, 2), down = pick(['left','right'], rng), heavy = down === 'left' ? two[0] : two[1], light = heavy === two[0] ? two[1] : two[0], w3 = more ? 'heavier' : 'lighter';
+      return choiceQ({rng:rng, sub:'kHeavier', code:'K.7(B)', text:'Which one is '+w3+'?', more:more, pic:{type:'scale', left:two[0], right:two[1], down:down}, say:'Look at the balance. Which one is '+w3+'?',
+        hint:'On a balance, the heavier side goes down. The lighter side goes up.', steps:['The '+heavy+' side went down, so the '+heavy+' is heavier.', 'The '+light+' is lighter.']},
+        {pic:{type:'thing', name:more ? heavy : light}, text:more ? heavy : light, picOnly:true}, [{pic:{type:'thing', name:more ? light : heavy}, text:more ? light : heavy, picOnly:true}]);
+    }
+    do { a = ri(rng, 1, 5); b = ri(rng, 1, 5); } while (a === b);
+    var w4 = more ? 'more' : 'less', g4 = more ? Math.max(a, b) : Math.min(a, b), b4 = more ? Math.min(a, b) : Math.max(a, b);
+    return choiceQ({rng:rng, sub:'kHolds', code:'K.7(B)', text:'Which cup holds '+w4+' water?', more:more, say:'Which cup holds '+w4+' water?', hint:'A bigger cup has more room inside for water.', steps:['This cup is '+(more ? 'bigger' : 'smaller')+'.', 'It holds '+w4+' water.']},
+      {pic:{type:'thing', name:'cup', size:g4}, text:(more ? 'big' : 'small')+' cup', picOnly:true}, [{pic:{type:'thing', name:'cup', size:b4}, text:'other cup', picOnly:true}]);
+  }
+
+  /* ---- K.8 sorting and picture graphs ---- */
+  function kSort(rng, tier){
+    if (tier > 1 && rng() < 0.45){ // a mixed pile: sort it and count one group
+      var kinds = shuffle(KTHING.slice(), rng).slice(0, tier === 2 ? 2 : 3), mix = kinds.map(function(t){ return [t[0], ri(rng, 1, tier === 2 ? 5 : 7)]; }), j = ri(rng, 0, kinds.length - 1);
+      return numPick({rng:rng, sub:'kSortCount', code:'K.8(A)', text:'Sort them. How many '+kinds[j][1]+' are there?', pic:{type:'objs', mix:mix, layout:'scatter', seed:seed(rng)}, ask:kinds[j][0],
+        say:'Sort them into groups. How many '+kinds[j][1]+' are there?', hint:'Look only at the '+kinds[j][1]+'. Tap each one as you count.',
+        steps:['Put the '+kinds[j][1]+' in one group.', 'There are '+mix[j][1]+' '+kinds[j][1]+'.']}, mix[j][1], 1, 10);
+    }
+    if (tier === 1 || rng() < 0.4){
+      var t = pick(KTHING, rng), rest = shuffle(KTHING.filter(function(x){ return x !== t; }), rng).slice(0, 2);
+      return choiceQ({rng:rng, sub:'kSortThing', code:'K.8(A)', text:'Which one goes in this group?', group:t[0], pic:{type:'objs', thing:t[0], n:3, layout:'row'},
+        say:'Here is a group of '+t[1]+'. Which one goes in this group?', hint:'What is the same about everything in the group?', steps:['The group is all '+t[1]+'.', 'The '+t[0]+' goes in it.']},
+        {pic:{type:'objs', thing:t[0], n:1, layout:'row'}, text:t[0], picOnly:true}, rest.map(function(x){ return {pic:{type:'objs', thing:x[0], n:1, layout:'row'}, text:x[0], picOnly:true}; }));
+    }
+    var s = pick(['triangle','circle','rectangle'], rng), others = KSHAPES.filter(function(x){ return x !== s && !(s === 'rectangle' && x === 'square'); });
+    return choiceQ({rng:rng, sub:'kSortShape', code:'K.8(A)', text:'Which one goes in the '+s+' group?', group:s, say:'Which one goes in the '+s+' group?',
+      hint:'Big or small, turned or not, a '+s+' is still a '+s+'.', steps:['This one is a '+s+'.', 'It goes in the '+s+' group.']},
+      {pic:kShape(s, rng, 3), text:s, picOnly:true}, shuffle(others, rng).slice(0, 2).map(function(x){ return {pic:kShape(x, rng, 3), text:x, picOnly:true}; }));
+  }
+  function kGraph(rng, tier){
+    var nc = tier === 1 ? 2 : 3, top = tier === 1 ? 5 : tier === 2 ? 7 : 9, kinds = shuffle(KTHING.slice(), rng).slice(0, nc), vals;
+    do { vals = kinds.map(function(){ return ri(rng, 1, top); }); } while (new Set(vals).size !== nc);
+    var cats = kinds.map(function(t){ return t[0]; }), G = {type:'kgraph', cats:cats, vals:vals}, k = rng(), i;
+    if (tier > 1 && k < 0.3){ // which graph shows this pile (K.8(B))
+      var sw = vals.slice(); sw.reverse(); var bump = vals.map(function(v, j){ return j === 0 ? (v === top ? v - 1 : v + 1) : v; });
+      return choiceQ({rng:rng, sub:'kGraphMatch', code:'K.8(B)', text:'Which graph shows these?', pic:{type:'objs', mix:cats.map(function(c, j){ return [c, vals[j]]; }), layout:'scatter', seed:seed(rng)}, data:vals,
+        say:'Count each kind. Which graph shows these?', hint:'Count each kind in the pile. Then find the graph with the same numbers in each row.',
+        steps:cats.map(function(c, j){ return 'There are '+vals[j]+' '+kinds[j][1]+'.'; }).concat(['That graph shows the same.'])},
+        {pic:G, text:'graph', picOnly:true}, [sw, bump].filter(function(v){ return v.join() !== vals.join(); }).map(function(v){ return {pic:{type:'kgraph', cats:cats, vals:v}, text:'graph', picOnly:true}; }).concat(sw.join() === vals.join() ? [{pic:{type:'kgraph', cats:cats, vals:vals.map(function(v){ return v === 1 ? 2 : v - 1; })}, text:'graph', picOnly:true}] : []));
+    }
+    if (k < 0.5){ var most = rng() < 0.6, t = most ? Math.max.apply(null, vals) : Math.min.apply(null, vals); i = vals.indexOf(t);
+      return choiceQ({rng:rng, sub:'kGraphMost', code:'K.8(C)', text:'Which kind has the '+(most ? 'most' : 'fewest')+'?', most:most, pic:G, keepPics:true,
+        say:'Look at the graph. Which kind has the '+(most ? 'most' : 'fewest')+'?', hint:'The longest row has the most. The shortest row has the fewest.',
+        steps:['The '+kinds[i][1]+' row is the '+(most ? 'longest' : 'shortest')+'.', 'So '+kinds[i][1]+' have the '+(most ? 'most' : 'fewest')+'.']},
+        {pic:{type:'objs', thing:cats[i], n:1, layout:'row'}, text:kinds[i][1], picOnly:true}, cats.filter(function(c, j){ return j !== i; }).map(function(c){ return {pic:{type:'objs', thing:c, n:1, layout:'row'}, text:c+'s', picOnly:true}; }));
+    }
+    if (tier === 3 && k < 0.8){ var x, y; do { x = ri(rng, 0, nc - 1); y = ri(rng, 0, nc - 1); } while (x === y || vals[x] <= vals[y]);
+      return numPick({rng:rng, sub:'kGraphMore', code:'K.8(C)', text:'How many more '+kinds[x][1]+' than '+kinds[y][1]+'?', pic:G, more:cats[x], less:cats[y],
+        say:'How many more '+kinds[x][1]+' are there than '+kinds[y][1]+'?', hint:'Line up the two rows. Count the '+kinds[x][1]+' that have no '+kinds[y][0]+' under them.',
+        steps:['There are '+vals[x]+' '+kinds[x][1]+' and '+vals[y]+' '+kinds[y][1]+'.', vals[x]+' is '+(vals[x] - vals[y])+' more than '+vals[y]+'.']}, vals[x] - vals[y], 0, 9);
+    }
+    i = ri(rng, 0, nc - 1);
+    return numPick({rng:rng, sub:'kGraphHow', code:'K.8(C)', text:'How many '+kinds[i][1]+' are on the graph?', pic:G, ask:cats[i],
+      say:'Look at the graph. How many '+kinds[i][1]+' are there?', hint:'Find the '+kinds[i][0]+' row. Count across.', steps:['The '+kinds[i][0]+' row has '+vals[i]+'.']}, vals[i], 0, 10);
+  }
+
+  /* ---- K.9 money sense ---- */
+  var KEARNED = ['You help rake leaves. A neighbor pays you 2 dollars.', 'You sell lemonade at a stand. People pay you 5 dollars.', 'You help wash the car, and you get paid 3 dollars.', 'You feed the neighbor\'s cat for a week. She pays you 4 dollars.'];
+  var KGIFTS = ['Grandma gives you 5 dollars for your birthday.', 'Your uncle sends you 2 dollars in a card, just because.', 'The tooth fairy leaves you a dollar.', 'You get 10 dollars as a holiday present.'];
+  function kEarn(rng, tier){
+    if (rng() < 0.35){ // a way to earn money (K.9(A))
+      var good = pick(['lemonade','rake'], rng);
+      return choiceQ({rng:rng, sub:'kEarnWay', code:'K.9(A)', text:'Which one is a way to earn money?', good:good, say:'Earning money means you get paid for doing work. Which one is a way to earn money?',
+        hint:'Earning means doing a job and getting paid for it.', steps:[good === 'lemonade' ? 'Selling lemonade is work. People pay for it.' : 'Raking leaves for a neighbor is a job. The neighbor pays you.', 'That is a way to earn money.']},
+        {pic:{type:'thing', name:good}, text:good === 'lemonade' ? 'selling lemonade' : 'raking leaves', picOnly:true}, [{pic:{type:'thing', name:'gift'}, text:'a present', picOnly:true}, {pic:{type:'thing', name:'tooth'}, text:'the tooth fairy', picOnly:true}]);
+    }
+    var earned = rng() < 0.5, story = pick(earned ? KEARNED : KGIFTS, rng);
+    var q = choiceQ({rng:rng, sub:'kEarnGift', code:'K.9(B)', text:story+' Is that money earned, or a gift?', earned:earned, say:story+' Is that money earned, or a gift? The work picture means earned. The present means a gift.',
+      hint:'Did you do a job for it? Then you earned it. If someone gave it to you without a job, it is a gift.',
+      steps:[earned ? 'You did a job, and you got paid.' : 'Nobody asked you to do a job for it.', earned ? 'That money is earned. It is income.' : 'That money is a gift.']},
+      {pic:{type:'thing', name:earned ? 'rake' : 'gift'}, text:earned ? 'Earned' : 'A gift'}, [{pic:{type:'thing', name:earned ? 'gift' : 'rake'}, text:earned ? 'A gift' : 'Earned'}], true);
+    if (!earned){ q.choices.reverse(); q.answer = 1; }   // "Earned" is always on the left, "A gift" on the right
+    return q;
+  }
+  var KNEED = ['apple','water','house','coat'], KWANT = ['ball','candy','balloon'];
+  function kNeeds(rng, tier){
+    if (tier === 3 && rng() < 0.35) return choiceQ({rng:rng, sub:'kIncome', code:'K.9(D)', text:'Grown-ups need money for food and a home. How do most grown-ups get that money?',
+      say:'Grown-ups need money for food and a home. How do most grown-ups get that money?', hint:'Income is money you earn by working.',
+      steps:['Most grown-ups go to work, and they get paid.', 'That income pays for needs, and sometimes wants.']},
+      {pic:{type:'thing', name:'rake'}, text:'by working', picOnly:true}, [{pic:{type:'thing', name:'gift'}, text:'from presents', picOnly:true}, {pic:{type:'thing', name:'wish'}, text:'by wishing', picOnly:true}]);
+    var need = rng() < 0.55, g = pick(need ? KNEED : KWANT, rng), bad = shuffle((need ? KWANT : KNEED).slice(), rng).slice(0, 2);
+    return choiceQ({rng:rng, sub:'kNeedWant', code:'K.9(D)', text:'Which one is a '+(need ? 'need' : 'want')+'?', need:need, say:'A need is something you must have to live, like food. A want is nice to have. Which one is a '+(need ? 'need' : 'want')+'?',
+      hint:'Ask: could you live without it? If not, it is a need. If you could, it is a want.', steps:[need ? 'You need '+({apple:'food', water:'water', house:'a home', coat:'warm clothes'}[g])+' to live.' : 'A '+g+' is fun, but you can live without it.', 'So it is a '+(need ? 'need' : 'want')+'.']},
+      {pic:{type:'thing', name:g}, text:g, picOnly:true}, bad.map(function(x){ return {pic:{type:'thing', name:x}, text:x, picOnly:true}; }));
+  }
+
   /* ===== THE MAP: strands (trails), their levels, and what each level needs first ===== */
-  var STRANDS = {}, ORDER = [];
-  function strand(id, name, what, levels){ STRANDS[id] = {id:id, name:name, what:what, levels:[null].concat(levels)}; ORDER.push(id); }
+  var STRANDS = {}, ORDER = [], GRADES = {K:[], '2':[]};
+  function gradeOf(sid){ return String(sid).charAt(0) === 'K' ? 'K' : '2'; }
+  function strand(id, name, what, levels){ STRANDS[id] = {id:id, grade:gradeOf(id), name:name, what:what, levels:[null].concat(levels)}; ORDER.push(id); GRADES[gradeOf(id)].push(id); }
+  // The grade on screen. A save with no grade set is grade 2, so a save from before kindergarten opens exactly as it did.
+  function curGrade(s){ return s && s.settings && s.settings.grade === 'K' ? 'K' : '2'; }
+  function gradeOrder(s){ return GRADES[curGrade(s)]; }
   strand('2.2', 'Place value', 'Build, write, compare and place numbers up to 1,200', [
     {code:'2.2(A)', name:'Build numbers', what:'Hundreds, tens and ones blocks, more than one way, up to 1,200', gen:pvBuild},
     {code:'2.2(B)', name:'Number forms', what:'Standard, word and expanded form up to 1,200', gen:pvForms},
@@ -1036,10 +1424,49 @@ var Engine = (function(){
     {code:'2.11(D) 2.11(E)', name:'Borrowing and lending', what:'Responsible borrowing; the costs and benefits of lending', gen:finBorrow},
     {code:'2.11(F)', name:'Making and buying', what:'Producers and consumers; the cost to make something', gen:finProduce}
   ]);
+  strand('K.2', 'Numbers to 20', 'Count, see, read, write and compare numbers to 20', [
+    {code:'K.2(A) K.2(C)', name:'Count', what:'Tap and count up to 20; count on and count back', gen:kCount},
+    {code:'K.2(D)', name:'Quick look', what:'Know how many dots at a glance, without counting one by one', gen:kQuick},
+    {code:'K.2(B)', name:'Read and write numbers', what:'Numbers 0 to 20 on ten-frames; teens as 10 and some more', gen:kNumeral},
+    {code:'K.2(F)', name:'One more, one less', what:'The number one more or one less, up to 20', gen:kOneMore},
+    {code:'K.2(E) K.2(G) K.2(H)', name:'More, fewer, the same', what:'Compare groups and numbers up to 20', gen:kCompare},
+    {code:'K.2(I)', name:'Parts of a number', what:'Make 5 and 10; break numbers up to 10 into two parts', gen:kParts}
+  ]);
+  strand('K.3', 'Adding and taking away', 'Joining, taking away and story problems within 10', [
+    {code:'K.3(A)', name:'Join and take away', what:'Put groups together; take some away', gen:kJoin, needs:['K.2:1']},
+    {code:'K.3(B)', name:'Story problems', what:'Stories read aloud, sums up to 10 and differences within 10', gen:kStory},
+    {code:'K.3(C)', name:'Number sentences', what:'The number sentence that matches a picture or story', gen:kSentence, needs:['K.2:6']}
+  ]);
+  strand('K.4', 'Coins', 'Penny, nickel, dime and quarter by name', [
+    {code:'K.4', name:'Name the coins', what:'Find the penny, nickel, dime or quarter', gen:kCoin}
+  ]);
+  strand('K.5', 'Counting to 100', 'By ones and by tens, starting from any number', [
+    {code:'K.5', name:'By ones', what:'What comes next, counting by ones up to 100', gen:kOnes, needs:['K.2:3']},
+    {code:'K.5', name:'By tens', what:'What comes next, counting by tens from any number', gen:kTens}
+  ]);
+  strand('K.6', 'Shapes', 'Flat shapes, solids, and the flat faces of solids', [
+    {code:'K.6(A) K.6(D) K.6(E)', name:'Flat shapes', what:'Circles, triangles, rectangles and squares, any size or turn', gen:kShapes},
+    {code:'K.6(B)', name:'Solids around us', what:'Spheres, cylinders, cones and cubes in real things', gen:kSolidReal},
+    {code:'K.6(C)', name:'Flat faces', what:'The flat shape on the bottom or front of a solid', gen:kFaces}
+  ]);
+  strand('K.7', 'Measuring', 'Longer, taller, heavier, holds more', [
+    {code:'K.7(B)', name:'Compare two things', what:'Which has more or less length, height, weight or room inside', gen:kMeasure}
+  ]);
+  strand('K.8', 'Sorting and graphs', 'Sort into groups; read picture graphs', [
+    {code:'K.8(A)', name:'Sort', what:'Which one goes in the group; sort and count', gen:kSort},
+    {code:'K.8(B) K.8(C)', name:'Picture graphs', what:'Read picture graphs; match a pile to its graph', gen:kGraph, needs:['K.2:1']}
+  ]);
+  strand('K.9', 'Money sense', 'Earning, gifts, wants and needs', [
+    {code:'K.9(A) K.9(B)', name:'Earned or a gift', what:'Ways to earn money; earned money and gifts', gen:kEarn},
+    {code:'K.9(D)', name:'Wants and needs', what:'Needs and wants; income pays for them', gen:kNeeds}
+  ]);
   // The suggested path ("What's next"): each entry is trail:level, in the order we suggest them.
   // It mixes trails so a session isn't all one kind of work, and every level comes after what it needs.
-  var PATH = ['2.2:1','2.4:1','2.7:1','2.2:2','2.4:2','2.5:1','2.7:2','2.9:1','2.2:3','2.10:1','2.6:1','2.3:1','2.5:2','2.8:1','2.2:4','2.9:2',
+  var PATHS = {};
+  var PATH = PATHS['2'] = ['2.2:1','2.4:1','2.7:1','2.2:2','2.4:2','2.5:1','2.7:2','2.9:1','2.2:3','2.10:1','2.6:1','2.3:1','2.5:2','2.8:1','2.2:4','2.9:2',
     '2.10:2','2.6:2','2.3:2','2.11:1','2.4:3','2.8:2','2.9:3','2.10:3','2.7:3','2.3:3','2.11:2','2.4:4','2.8:3','2.9:4','2.11:3','2.11:4'];
+  // Kindergarten path: counting first, then a mix; every level comes after what it needs.
+  PATHS.K = ['K.2:1','K.6:1','K.2:2','K.4:1','K.3:1','K.2:3','K.7:1','K.5:1','K.2:4','K.6:2','K.8:1','K.3:2','K.2:5','K.9:1','K.5:2','K.6:3','K.2:6','K.8:2','K.3:3','K.9:2'];
   // Build 1 levels kept the old names on the grown-ups page and in old saves.
   var LEVELS = [null].concat(STRANDS['2.4'].levels.slice(1).map(function(l, i){ return {n:i+1, code:l.code, name:l.name, what:l.what}; }));
 
@@ -1104,10 +1531,11 @@ var Engine = (function(){
     return lvl(s, sid, st.current).status === 'waiting' ? 'waiting' : 'practicing';
   }
   function blocker(s, sid){ var st = s.strands[sid], n = st.placement ? st.current : 1, m = missing(s, sid, n); return m.length ? m[0] : null; }
-  function allDone(s){ return ORDER.every(function(id){ return s.strands[id].complete; }); }
+  function allDone(s, g){ return GRADES[g || curGrade(s)].every(function(id){ return s.strands[id].complete; }); }
   // "What's next": the first step on the suggested path that he can do now.
   function whatsNext(s){
     refresh(s);
+    var ORDER = gradeOrder(s), PATH = PATHS[curGrade(s)];
     for (var i=0;i<ORDER.length;i++) if (s.strands[ORDER[i]].placing) return ORDER[i];
     for (var j=0;j<PATH.length;j++){
       var p = PATH[j].split(':'), id = p[0], n = +p[1]; if (!STRANDS[id]) continue;
@@ -1160,7 +1588,7 @@ var Engine = (function(){
     var st = s.strands[sid];
     if (st.placing) return placementSpec(s, sid);
     var reopened = [], done = [];
-    ORDER.forEach(function(id){ for (var i=1;i<=nLevels(id);i++){ var x = s.strands[id].levels[i].status;
+    GRADES[gradeOf(sid)].forEach(function(id){ /* review stays inside this trail's grade */ for (var i=1;i<=nLevels(id);i++){ var x = s.strands[id].levels[i].status;
       if (x === 'reopened') reopened.push({sid:id, level:i});
       if (x === 'mastered' || x === 'placed') done.push({sid:id, level:i}); } });
     if (reopened.length && rng() < 0.5){ var r = pick(reopened, rng); return {sid:r.sid, level:r.level, tier:lvl(s, r.sid, r.level).tier, reopened:true}; }
@@ -1220,7 +1648,7 @@ var Engine = (function(){
       var nDays = Object.keys(days).filter(function(k){ return days[k] >= RULES.perDay; }).length;
       if (right.length >= RULES.needRight && top >= RULES.needTop){
         if (nDays >= RULES.needDays){
-          var before = ORDER.filter(function(id){ return strandOpen(s, id); });
+          var G = GRADES[gradeOf(spec.sid)], before = G.filter(function(id){ return strandOpen(s, id); });
           L.status = 'mastered'; L.masteredOn = d; L.helpOpen = false; ev.push('levelUp');
           if (spec.level < nLevels(spec.sid)){
             st.current = spec.level + 1; var N = st.levels[st.current];
@@ -1228,9 +1656,9 @@ var Engine = (function(){
               if (missing(s, spec.sid, st.current).length){ N.status = 'waiting'; ev.push('blocked'); }
               else { N.status = 'practicing'; N.tier = 1; }
             }
-          } else { st.complete = true; ev.push('complete'); if (allDone(s)) ev.push('allDone'); }
+          } else { st.complete = true; ev.push('complete'); if (allDone(s, gradeOf(spec.sid))) ev.push('allDone'); }
           ev.opened = refresh(s);
-          ev.newTrails = ORDER.filter(function(id){ return before.indexOf(id) < 0 && strandOpen(s, id); });
+          ev.newTrails = G.filter(function(id){ return before.indexOf(id) < 0 && strandOpen(s, id); });
         } else if (L.dayNote !== d && (days[d] || 0) >= RULES.perDay){ L.dayNote = d; ev.push('needDay'); }
       }
     }
@@ -1261,7 +1689,7 @@ var Engine = (function(){
     return make(spec, rng);
   }
 
-  return {TEKS:TEKS, STRANDS:STRANDS, ORDER:ORDER, PATH:PATH, LEVELS:LEVELS, RULES:RULES, setClock:setClock, day:day,
+  return {TEKS:TEKS, TEKS_K_SOURCE:TEKS_K_SOURCE, K_GROWNUP:K_GROWNUP, STRANDS:STRANDS, ORDER:ORDER, PATH:PATH, PATHS:PATHS, GRADES:GRADES, gradeOf:gradeOf, curGrade:curGrade, gradeOrder:gradeOrder, LEVELS:LEVELS, RULES:RULES, setClock:setClock, day:day,
     newState:newState, upgrade:upgrade, ensure:ensure, refresh:refresh, strandState:strandState, strandOpen:strandOpen, blocker:blocker, refName:refName,
     missing:missing, passed:passed, whatsNext:whatsNext, allDone:allDone,
     startPlacement:startPlacement, placementAnswer:placementAnswer, nextSpec:nextSpec, record:record, noteHelp:noteHelp,
@@ -1305,10 +1733,11 @@ if (typeof module !== 'undefined') module.exports = Engine;
     }).catch(function(){ VOICE = null; }); }
   function stopVoice(){ voiceRun++; if (voiceAudio){ voiceAudio.pause(); voiceAudio = null; } if ('speechSynthesis' in window) speechSynthesis.cancel(); }
   function sentences(t){ return String(t).replace(/^\s*Tip:\s*/, '').split(/(?<=[.?!])\s+/).map(function(x){ return x.trim(); }).filter(Boolean); }
-  function say(t){
+  function say(t, done){
     stopVoice(); var run = voiceRun, parts = sentences(t), i = 0;
     function next(){
-      if (run !== voiceRun || i >= parts.length) return;
+      if (run !== voiceRun) return;
+      if (i >= parts.length){ if (done) done(); return; }
       var p = parts[i++], clip = VOICE && VOICE[p];
       if (clip){ var a = new Audio('voice/' + clip); voiceAudio = a; a.onended = next; a.onerror = function(){ tablet(p); }; a.play().catch(function(){ tablet(p); }); }
       else tablet(p);
@@ -1320,7 +1749,8 @@ if (typeof module !== 'undefined') module.exports = Engine;
     }
     next();
   }
-  function applyRead(){ if (S.settings.read) loadVoice(); $('readBtn').classList.toggle('hide', !S.settings.read || !('speechSynthesis' in window));
+  function readOn(){ return S.settings.read || E.curGrade(S) === 'K'; }   // kindergarten: always read aloud
+  function applyRead(){ if (S.settings.read) loadVoice(); $('readBtn').classList.toggle('hide', !readOn() || !('speechSynthesis' in window));
     $('readToggle').setAttribute('aria-pressed', S.settings.read ? 'true' : 'false');
     $('readToggle').textContent = 'Read-aloud button: ' + (S.settings.read ? 'on' : 'off'); }
 
@@ -1345,7 +1775,7 @@ if (typeof module !== 'undefined') module.exports = Engine;
   }
   function drawTrails(){
     var nx = E.whatsNext(S), h = '';
-    E.ORDER.forEach(function(sid){
+    E.gradeOrder(S).forEach(function(sid){
       var k = E.strandState(S, sid), cls = sid === nx ? 'here' : k === 'done' ? 'done' : (k === 'locked' || k === 'waiting') ? 'locked' : '';
       h += '<li><button class="trail '+cls+'" data-s="'+sid+'"><b>'+esc(T(sid).name)+'</b> · TEKS '+sid+pips(sid)+'<span class="muted">'+esc(trailLine(sid))+'</span></button></li>';
     });
@@ -1365,9 +1795,11 @@ if (typeof module !== 'undefined') module.exports = Engine;
     var nm = localStorage.getItem(NAME);
     $('hello').textContent = nm ? 'Hi, ' + nm + '!' : 'Math Climb';
     var nx = E.whatsNext(S);
-    if (E.allDone(S)) { $('homeMsg').textContent = msg || 'You climbed every grade 2 trail! Keep your skills sharp with practice.'; $('startBtn').textContent = 'Practice'; }
+    if (E.allDone(S)) { $('homeMsg').textContent = msg || 'You climbed every '+(isK() ? 'kindergarten' : 'grade 2')+' trail! Keep your skills sharp with practice.'; $('startBtn').textContent = 'Practice'; }
     else { $('homeMsg').textContent = msg || (nx ? 'Next on your path: ' + T(nx).name + '.' : 'Pick a trail.'); $('startBtn').textContent = nx ? "What's next: " + T(nx).name : "What's next"; }
+    ['K','2'].forEach(function(g){ $('grade'+g).setAttribute('aria-pressed', E.curGrade(S) === g ? 'true' : 'false'); });
     drawTrails(); applyRead(); show('home');
+    if (isK()) say($('homeMsg').textContent);
   }
   $('trails').addEventListener('click', function(e){
     var b = e.target.closest('button'); if (!b) return;
@@ -1392,6 +1824,10 @@ if (typeof module !== 'undefined') module.exports = Engine;
     if (!x || x.day !== E.day() || x.n >= x.target) E.startSession(S);
     save(); next();
   }
+  function isK(){ return E.curGrade(S) === 'K'; }
+  function setGrade(g){ S.settings.grade = g; save(); stopVoice(); home(); }
+  $('gradeK').onclick = function(){ setGrade('K'); };
+  $('grade2').onclick = function(){ setGrade('2'); };
   $('startBtn').onclick = function(){ var nx = E.whatsNext(S); if (nx) openTrail(nx); };
 
   /* ---- drawing problems ---- */
@@ -1448,13 +1884,45 @@ if (typeof module !== 'undefined') module.exports = Engine;
         h += '</div>';
       }
     }
+    clearTimeout(flashTimer); flashArm = null;
     $('prompt').innerHTML = h;
+    // kindergarten, tablet on its side: picture on the left, number buttons on the right, so nothing is below the fold
+    $('prompt').classList.toggle('side', !!(E.gradeOf(cur.spec.sid) === 'K' && q.pic && q.kind === 'choice' && q.choices.every(function(c){ return !c.pic; })));
+    if (q.pic && q.pic.tap) wireTap();
+    if (q.flash) startFlash(q.flash);
     var ch = $('choices');
     if (ch) ch.addEventListener('click', function(e){ var b = e.target.closest('button'); if (b) choose(+b.dataset.c); });
     var noPad = (q.kind === 'sentence' && q.phase === 1) || q.kind === 'choice';
     $('pad').classList.toggle('hide', noPad);
     $('qgrid').classList.toggle('wide', noPad);
     typed('');
+  }
+  /* kindergarten: tap each thing to count it; a quick look that hides itself */
+  var flashTimer = null, SVGNS = 'http://www.w3.org/2000/svg';
+  function wireTap(){
+    var box = $('prompt').querySelector('.pic'), n = 0; if (!box) return;
+    var again = document.createElement('button'); again.className = 'btn'; again.textContent = 'Count again'; again.style.marginTop = '8px';
+    box.appendChild(again);
+    box.addEventListener('click', function(e){
+      if (e.target === again){ n = 0; Array.prototype.forEach.call(box.querySelectorAll('.tapnum'), function(t){ t.remove(); }); Array.prototype.forEach.call(box.querySelectorAll('.tapobj'), function(g){ g.removeAttribute('data-done'); g.style.opacity = ''; }); return; }
+      var g = e.target.closest && e.target.closest('.tapobj'); if (!g || g.getAttribute('data-done')) return;
+      g.setAttribute('data-done', '1'); n++; g.style.opacity = '0.45';
+      var b = g.getBBox(), t = document.createElementNS(SVGNS, 'text');
+      t.setAttribute('x', b.x + b.width/2); t.setAttribute('y', b.y + b.height/2 + 8); t.setAttribute('text-anchor', 'middle'); t.setAttribute('font-size', '24'); t.setAttribute('font-weight', '700'); t.setAttribute('fill', '#B5473A'); t.setAttribute('class', 'tapnum'); t.setAttribute('pointer-events', 'none');
+      t.textContent = n; g.parentNode.appendChild(t); say(String(n));
+    });
+  }
+  var flashArm = null;
+  function startFlash(ms){
+    var box = $('prompt').querySelector('.pic'); if (!box) return;
+    var art = box.innerHTML;
+    flashArm = function(){ clearTimeout(flashTimer); flashTimer = setTimeout(hide, ms); };
+    flashTimer = setTimeout(hide, ms + 8000);   // if the tablet never says it has finished talking
+    function hide(){
+      if (!box.isConnected) return;
+      box.innerHTML = '<button class="btn" id="lookBtn" style="min-height:120px;min-width:220px">Look again</button>';
+      $('lookBtn').addEventListener('click', function(){ cur.clean = false; box.innerHTML = art; flashTimer = setTimeout(hide, ms); });
+    }
   }
   function typed(v){ cur.input = v; var s = $('slot'); if (!s) return; s.textContent = v; s.classList.toggle('empty', v === ''); }
   /* ---- pictures ---- */
@@ -1735,6 +2203,142 @@ if (typeof module !== 'undefined') module.exports = Engine;
     return svg(lab + maxv*sp + 20, H, s, 'Pictograph: '+p.cats.map(function(c, i){ return c+' '+p.vals[i]; }).join(', '));
   };
 
+  /* ---- kindergarten pictures: objects to count, ten-frames, flat shapes, real things, coins, graphs ---- */
+  var KCOL = {dot:INK, star:'#C8962E', heart:'#B5473A', block:'#3F6E8C'};
+  function kObj(t, x, y, r, extra){ // one object to count, centred on x, y
+    var f = KCOL[t] || INK, a = extra || '';
+    if (t === 'star'){ var p = []; for (var i=0;i<10;i++){ var g = -Math.PI/2 + i*Math.PI/5, rr = i % 2 ? r*0.45 : r*1.05; p.push((x + rr*Math.cos(g)).toFixed(1)+','+(y + rr*Math.sin(g)).toFixed(1)); }
+      return '<polygon points="'+p.join(' ')+'" fill="'+f+'" stroke="'+INK+'" stroke-width="1.5" stroke-linejoin="round"'+a+'/>'; }
+    if (t === 'heart') return '<path d="M'+x+' '+(y + r*0.9)+' C'+(x - r*1.5)+' '+(y - r*0.1)+' '+(x - r*0.9)+' '+(y - r*1.25)+' '+x+' '+(y - r*0.45)+' C'+(x + r*0.9)+' '+(y - r*1.25)+' '+(x + r*1.5)+' '+(y - r*0.1)+' '+x+' '+(y + r*0.9)+' Z" fill="'+f+'" stroke="'+INK+'" stroke-width="1.5"'+a+'/>';
+    if (t === 'block') return '<rect x="'+(x - r*0.85)+'" y="'+(y - r*0.85)+'" width="'+(r*1.7)+'" height="'+(r*1.7)+'" rx="'+(r*0.2)+'" fill="'+f+'" stroke="'+INK+'" stroke-width="1.5"'+a+'/>';
+    return '<circle cx="'+x+'" cy="'+y+'" r="'+(r*0.85)+'" fill="'+f+'"'+a+'/>';
+  }
+  function kRand(seed){ var s = seed || 1; return function(){ s = (s*1103515245 + 12345) % 2147483648; return s/2147483648; }; }
+  function kSpots(n, layout, seed, tight){ // where each object goes, in a box of w x h
+    var pts = [], i, sp = tight ? 30 : 60, w, h;
+    if (layout === 'dice'){
+      var D = {1:[[1,1]], 2:[[0,0],[2,2]], 3:[[0,0],[1,1],[2,2]], 4:[[0,0],[2,0],[0,2],[2,2]], 5:[[0,0],[2,0],[1,1],[0,2],[2,2]], 6:[[0,0],[0,1],[0,2],[2,0],[2,1],[2,2]]};
+      (D[n] || []).forEach(function(c){ pts.push([40 + c[0]*50, 40 + c[1]*50]); }); return {pts:pts, w:180, h:180, dice:true};
+    }
+    if (layout === 'scatter'){
+      var cols = Math.max(3, Math.ceil(Math.sqrt(n*3))), rows = Math.ceil(n*1.35/cols) + (n < 10 ? 1 : 0), cells = [], rnd = kRand(seed);
+      for (i=0;i<cols*rows;i++) cells.push(i);
+      for (i=cells.length-1;i>0;i--){ var j = Math.floor(rnd()*(i+1)), t = cells[i]; cells[i] = cells[j]; cells[j] = t; }
+      for (i=0;i<n;i++){ var c = cells[i]; pts.push([38 + (c % cols)*66 + (rnd() - 0.5)*18, 38 + Math.floor(c/cols)*66 + (rnd() - 0.5)*18]); }
+      return {pts:pts, w:cols*66 + 10, h:rows*66 + 10};
+    }
+    for (i=0;i<n;i++) pts.push([sp/2 + 6 + (i % 10)*sp + (i % 10 >= 5 ? 10 : 0), sp/2 + 6 + Math.floor(i/10)*sp]);
+    w = Math.min(n, 10)*sp + (n > 5 ? 10 : 0) + 12; h = Math.ceil(Math.max(n, 1)/10)*sp + 12;
+    return {pts:pts, w:Math.max(w, 60), h:h};
+  }
+  function kFrames(n, size){ // ten-frames (or one five-frame), filled in reading order
+    var s = '', B = 50, frames = size === 5 ? 1 : Math.max(1, Math.ceil(n/10)), per = size === 5 ? 5 : 10, k = 0;
+    for (var f=0; f<frames; f++){ var y0 = 8 + f*(per === 5 ? B : 2*B) + f*16;
+      for (var c=0; c<per; c++){ var x = 8 + (c % 5)*B, y = y0 + Math.floor(c/5)*B; s += rect(x, y, B, B, CARD, 3); if (k < n){ s += dotAt(x + B/2, y + B/2, 17); } k++; } }
+    var H = 16 + frames*(per === 5 ? B : 2*B) + (frames - 1)*16;
+    return svg(16 + 5*B, H, s, n+' dots on '+(size === 5 ? 'a five-frame' : frames === 1 ? 'a ten-frame' : frames+' ten-frames'));
+  }
+  PICS.objs = function(p){
+    if (p.layout === 'frame') return kFrames(p.n, p.size);
+    var r = p.tight ? 12 : 22, s = '', W, H, i, lab;
+    if (p.mix){ // a mixed pile of kinds
+      var all = []; p.mix.forEach(function(m){ for (var k=0;k<m[1];k++) all.push(m[0]); });
+      var rnd = kRand(p.seed + 7); for (i=all.length-1;i>0;i--){ var j = Math.floor(rnd()*(i+1)), t = all[i]; all[i] = all[j]; all[j] = t; }
+      var L = kSpots(all.length, 'scatter', p.seed); all.forEach(function(t, k){ s += kObj(t, L.pts[k][0], L.pts[k][1], r); });
+      return svg(L.w, L.h, s, 'A pile: '+p.mix.map(function(m){ return m[1]+' '+m[0]+(m[1] === 1 ? '' : 's'); }).join(', '));
+    }
+    if (p.groups){ // two parts of a number; hide = the part shown as a closed box with ?
+      var x = 10;
+      p.groups.forEach(function(g, gi){
+        if (p.hide === gi){ s += rect(x, 10, 110, 110, FILL, 3) + '<text x="'+(x + 55)+'" y="80" font-size="48" font-weight="700" text-anchor="middle" fill="'+INK+'">?</text>'; x += 130; return; }
+        var cols = Math.min(g, 5), gw = cols*44 + 16;
+        s += '<rect x="'+x+'" y="10" width="'+gw+'" height="110" rx="14" fill="none" stroke="'+INK+'" stroke-width="2" stroke-dasharray="6 5"/>';
+        for (var k=0;k<g;k++) s += kObj(p.thing, x + 30 + (k % 5)*44, 10 + (g > 5 ? 32 + Math.floor(k/5)*46 : 55), 16);
+        x += gw + 20;
+      });
+      return svg(x, 130, s, 'Two groups: '+p.groups.map(function(g, gi){ return p.hide === gi ? 'a hidden group' : g; }).join(' and '));
+    }
+    var L2 = kSpots(p.n, p.layout || 'row', p.seed, p.tight), ox = 0;
+    if (p.boxed != null){ s += rect(8, L2.h/2 - 45 + 4, 90, 90, FILL, 3) + '<text x="53" y="'+(L2.h/2 + 22)+'" font-size="44" font-weight="700" text-anchor="middle" fill="'+INK+'">'+p.boxed+'</text>' + '<text x="122" y="'+(L2.h/2 + 16)+'" font-size="40" font-weight="700" text-anchor="middle" fill="'+INK+'">+</text>'; ox = 146; }
+    if (L2.dice) s += '<rect x="6" y="6" width="168" height="168" rx="24" fill="'+CARD+'" stroke="'+INK+'" stroke-width="4"/>';
+    L2.pts.forEach(function(pt, k){
+      var X = ox + pt[0], Y = pt[1], gone = p.cross && k >= p.n - p.cross;
+      s += p.tap ? '<g data-obj="'+k+'" class="tapobj">'+'<circle cx="'+X+'" cy="'+Y+'" r="'+(r + 9)+'" fill="#FFFFFF" fill-opacity="0"/>'+kObj(p.thing, X, Y, r)+'</g>' : kObj(p.thing, X, Y, r);
+      if (gone) s += ln(X - r, Y - r, X + r, Y + r, 4) + ln(X - r, Y + r, X + r, Y - r, 4);
+    });
+    W = ox + L2.w; H = L2.h;
+    if (p.add){ // more coming in: a plus sign and a dashed group
+      var A = kSpots(p.add, 'row'), ax = W + 40;
+      s += '<text x="'+(W + 18)+'" y="'+(H/2 + 14)+'" font-size="40" font-weight="700" text-anchor="middle" fill="'+INK+'">+</text>';
+      s += '<rect x="'+(ax - 4)+'" y="2" width="'+(A.w + 8)+'" height="'+(A.h + 4)+'" rx="14" fill="none" stroke="'+INK+'" stroke-width="2" stroke-dasharray="6 5"/>';
+      A.pts.forEach(function(pt){ s += kObj(p.thing, ax + pt[0], pt[1], r); });
+      W = ax + A.w + 10; H = Math.max(H, A.h + 8);
+    }
+    if (p.label){ lab = p.n + (p.add ? ' and '+p.add : '') + (p.cross ? ', '+p.cross+' taken away' : ''); s += svgText(W/2, H + 26, esc(lab)); H += 36; }
+    return svg(W, H, s, (p.boxed != null ? p.boxed+' in a box and ' : '')+p.n+' '+p.thing+(p.n === 1 ? '' : 's')+(p.add ? ', and '+p.add+' more' : '')+(p.cross ? ', '+p.cross+' crossed out' : ''));
+  };
+  PICS.shape2d = function(p){ var sc = 1.4, st = 'fill="'+FILL+'" stroke="'+INK+'" stroke-width="4" stroke-linejoin="round"';
+    var b = p.pts ? '<polygon points="'+p.pts.map(function(q){ return (q[0]*sc + 10)+','+(q[1]*sc + 10); }).join(' ')+'" '+st+'/>' : '<circle cx="'+(50*sc + 10)+'" cy="'+(50*sc + 10)+'" r="'+(p.r*sc)+'" '+st+'/>';
+    return svg(100*sc + 20, 100*sc + 20, b, 'A flat shape'); };
+  var KCOIN = {penny:{r:41, f:'#B87A4B', reeds:false}, nickel:{r:46, f:'#B9B9B3', reeds:false}, dime:{r:38, f:'#D9D9D6', reeds:true}, quarter:{r:52, f:'#D9D9D6', reeds:true}};
+  PICS.coin1 = function(p){ // one coin, true to size next to the others, no name on it
+    var C = KCOIN[p.coin], c = 60, s = '<circle cx="'+c+'" cy="'+c+'" r="'+C.r+'" fill="'+C.f+'" stroke="'+INK+'" stroke-width="2"/><circle cx="'+c+'" cy="'+c+'" r="'+(C.r - 6)+'" fill="none" stroke="'+INK+'" stroke-width="1" opacity="0.6"/>';
+    if (C.reeds) for (var i=0;i<48;i++){ var a = i*Math.PI/24; s += ln(c + (C.r - 3)*Math.cos(a), c + (C.r - 3)*Math.sin(a), c + C.r*Math.cos(a), c + C.r*Math.sin(a), 1); }
+    return svg(120, 120, s, 'A coin');
+  };
+  function kThing(n){ // real things, drawn in a 140 x 140 box
+    var st = function(f){ return 'fill="'+f+'" stroke="'+INK+'" stroke-width="3" stroke-linejoin="round"'; }, cube = function(f){ return '<path d="M30 60 L100 60 L100 130 L30 130 Z" '+st(f)+'/><path d="M30 60 L58 32 L128 32 L100 60 Z" '+st(f)+'/><path d="M100 60 L128 32 L128 102 L100 130 Z" '+st(f)+'/>'; };
+    var cyl = function(f){ return '<path d="M30 35 L30 115 A40 13 0 0 0 110 115 L110 35" '+st(f)+'/><ellipse cx="70" cy="35" rx="40" ry="13" '+st(f)+'/>'; };
+    var cone = function(f){ return '<path d="M70 12 L25 118 A45 14 0 0 0 115 118 Z" '+st(f)+'/>'; };
+    switch (n){
+      case 'ball': return '<circle cx="70" cy="70" r="55" '+st('#E9D9A6')+'/><path d="M18 52 Q70 82 122 52 M22 92 Q70 62 118 92" fill="none" stroke="#B5473A" stroke-width="7"/>';
+      case 'orange': return '<circle cx="70" cy="75" r="52" '+st('#E59A3C')+'/><path d="M70 23 Q88 8 102 18 Q86 30 70 23" '+st('#6E8F4E')+'/>';
+      case 'can': return cyl('#D9D9D6') + '<rect x="30" y="58" width="80" height="36" fill="#B5473A" stroke="'+INK+'" stroke-width="2"/>';
+      case 'drum': return cyl('#C8962E') + '<path d="M30 60 L50 100 L70 60 L90 100 L110 60" fill="none" stroke="'+INK+'" stroke-width="3"/>' + ln(85, 20, 128, 4, 5) + ln(55, 20, 12, 4, 5);
+      case 'party hat': return cone('#3F6E8C') + '<circle cx="70" cy="12" r="9" '+st('#C8962E')+'/>' + [[60,60],[80,85],[55,100],[88,108]].map(function(d){ return '<circle cx="'+d[0]+'" cy="'+d[1]+'" r="5" fill="#C8962E"/>'; }).join('');
+      case 'traffic cone': return '<rect x="14" y="116" width="112" height="14" '+st('#E59A3C')+'/>' + cone('#E59A3C') + '<path d="M52 55 L88 55 L94 70 L46 70 Z M40 85 L100 85 L106 100 L34 100 Z" fill="#FFFFFF"/>';
+      case 'dice': return cube('#FFFFFF') + [[45,75],[85,115],[65,95]].map(function(d){ return dotAt(d[0], d[1], 7); }).join('');
+      case 'ice cube': return cube('#CFE6F2') + '<path d="M40 72 L55 72" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>';
+      case 'cereal box': return '<path d="M35 28 L95 28 L95 132 L35 132 Z" '+st('#C8962E')+'/><path d="M35 28 L55 12 L115 12 L95 28 Z" '+st('#C8962E')+'/><path d="M95 28 L115 12 L115 116 L95 132 Z" '+st('#A87A22')+'/><circle cx="65" cy="80" r="18" fill="#FFFFFF" stroke="'+INK+'" stroke-width="2"/>';
+      case 'apple': return '<path d="M70 40 C40 20 10 50 25 95 C35 125 60 128 70 118 C80 128 105 125 115 95 C130 50 100 20 70 40 Z" '+st('#B5473A')+'/>' + ln(70, 40, 76, 16, 4) + '<path d="M76 22 Q96 10 104 24 Q88 32 76 22" '+st('#6E8F4E')+'/>';
+      case 'water': return '<path d="M35 20 L105 20 L95 128 L45 128 Z" '+st('#FFFFFF')+'/><path d="M39 55 L101 55 L95 128 L45 128 Z" fill="#7FB3D5" stroke="'+INK+'" stroke-width="2"/>';
+      case 'house': return '<path d="M25 70 L115 70 L115 130 L25 130 Z" '+st('#E8E4DA')+'/><path d="M15 72 L70 20 L125 72 Z" '+st('#B5473A')+'/><rect x="58" y="92" width="24" height="38" '+st('#3F6E8C')+'/>';
+      case 'coat': return '<path d="M50 14 L90 14 L118 32 L128 110 L112 112 L102 60 L102 132 L38 132 L38 60 L28 112 L12 110 L22 32 Z" '+st('#3F6E8C')+'/>' + ln(70, 22, 70, 130, 2) + [50, 75, 100].map(function(y){ return dotAt(78, y, 4); }).join('');
+      case 'candy': return '<path d="M42 70 L12 50 L12 90 Z M98 70 L128 50 L128 90 Z" '+st('#C8962E')+'/><circle cx="70" cy="70" r="30" '+st('#B5473A')+'/><path d="M52 64 Q56 50 68 46" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" fill="none"/>';
+      case 'balloon': return '<ellipse cx="70" cy="55" rx="38" ry="46" '+st('#B5473A')+'/><path d="M70 101 Q60 115 72 125 Q82 134 70 140" fill="none" stroke="'+INK+'" stroke-width="2"/>';
+      case 'gift': return '<rect x="22" y="55" width="96" height="75" '+st('#3F6E8C')+'/><rect x="16" y="40" width="108" height="20" '+st('#3F6E8C')+'/><rect x="62" y="40" width="16" height="90" fill="#C8962E" stroke="'+INK+'" stroke-width="2"/><path d="M70 40 C50 10 30 30 70 40 C110 30 90 10 70 40" '+st('#C8962E')+'/>';
+      case 'rake': return ln(30, 130, 95, 30, 6) + '<path d="M80 18 L120 44 M84 12 L76 26 M94 18 L86 32 M104 25 L96 38 M114 31 L106 44" stroke="'+INK+'" stroke-width="5" stroke-linecap="round"/>' + [[25,118],[45,126],[62,120]].map(function(d){ return '<ellipse cx="'+d[0]+'" cy="'+d[1]+'" rx="12" ry="6" fill="#C8962E" stroke="'+INK+'" stroke-width="1.5"/>'; }).join('');
+      case 'lemonade': return '<rect x="10" y="90" width="120" height="12" '+st('#E8E4DA')+'/>' + ln(25, 102, 25, 136, 5) + ln(115, 102, 115, 136, 5) + '<path d="M40 40 L72 40 L68 90 L44 90 Z" '+st('#F0E08A')+'/>' + '<path d="M80 50 L104 50 L101 90 L83 90 Z" '+st('#F0E08A')+'/><circle cx="104" cy="50" r="10" fill="#F0E08A" stroke="'+INK+'" stroke-width="2"/>';
+      case 'tooth': return '<path d="M35 30 C35 10 60 15 70 22 C80 15 105 10 105 30 C105 60 98 70 95 120 C93 132 82 130 80 118 L75 90 L65 90 L60 118 C58 130 47 132 45 120 C42 70 35 60 35 30 Z" '+st('#FFFFFF')+'/><path d="M115 20 L119 30 L129 34 L119 38 L115 48 L111 38 L101 34 L111 30 Z" fill="#C8962E"/>';
+      case 'wish': return kObj('star', 80, 60, 34) + '<path d="M12 120 Q40 100 55 85" fill="none" stroke="#C8962E" stroke-width="4" stroke-dasharray="6 6"/>';
+    }
+    return '';
+  }
+  PICS.thing = function(p){
+    if (p.name === 'pencil'){ var x0 = 10 + (p.off || 0)*2.4, L = p.len*2.4; // every pencil uses the same scale, so lengths compare
+      return svg(300, 50, '<rect x="'+x0+'" y="12" width="10" height="26" fill="#D9A6A6" stroke="'+INK+'" stroke-width="2"/><rect x="'+(x0 + 10)+'" y="12" width="'+(L - 34)+'" height="26" fill="#C8962E" stroke="'+INK+'" stroke-width="2"/><path d="M'+(x0 + L - 24)+' 12 L'+(x0 + L)+' 25 L'+(x0 + L - 24)+' 38 Z" fill="#E8E4DA" stroke="'+INK+'" stroke-width="2"/>', 'A pencil'); }
+    if (p.name === 'cup'){ var w = 28 + p.size*12, h = 34 + p.size*18, b = 150; // bottoms line up; same scale in every button
+      return svg(140, 160, '<path d="M'+(70 - w/2)+' '+(b - h)+' L'+(70 + w/2)+' '+(b - h)+' L'+(70 + w/2 - 8)+' '+b+' L'+(70 - w/2 + 8)+' '+b+' Z" fill="#FFFFFF" stroke="'+INK+'" stroke-width="3"/>' + ln(10, b + 2, 130, b + 2, 2), 'A cup'); }
+    return svg(140, 140, kThing(p.name), 'A '+p.name);
+  };
+  PICS.towers = function(p){ var B = 28, H = 8*B + 16, s = '';
+    p.h.forEach(function(n, i){ var x = 20 + i*90; for (var k=0;k<n;k++) s += rect(x, H - 8 - (k + 1)*B, 50, B, '#3F6E8C', 2); });
+    s += ln(6, H - 7, 20 + p.h.length*90 - 20, H - 7, 3);
+    return svg(p.h.length*90 + 10, H, s, p.h.length === 1 ? 'A tower of '+p.h[0]+' blocks' : 'Two towers of blocks');
+  };
+  PICS.scale = function(p){ var dl = p.down === 'left' ? 1 : -1, tilt = 22*dl, s = '';
+    s += '<path d="M150 70 L130 170 L170 170 Z" fill="'+FILL+'" stroke="'+INK+'" stroke-width="3"/>' + ln(40, 70 + tilt, 260, 70 - tilt, 6);
+    [[p.left, 40, 70 + tilt], [p.right, 260, 70 - tilt]].forEach(function(t){ s += ln(t[1] - 30, t[2], t[1] + 30, t[2], 5) + '<g transform="translate('+(t[1] - 30)+','+(t[2] - 60)+') scale(0.43)">'+kThing(t[0])+'</g>'; });
+    return svg(300, 180, s, 'A balance: '+(p.down === 'left' ? p.left : p.right)+' side is down');
+  };
+  PICS.kgraph = function(p){ var C = 46, lab = 66, s = '', top = 9;
+    p.cats.forEach(function(c, i){ var y = 8 + i*(C + 8);
+      s += rect(4, y, lab - 10, C, CARD, 2) + kObj(c, 4 + (lab - 10)/2, y + C/2, 15);
+      for (var k=0;k<top;k++){ s += '<rect x="'+(lab + k*C)+'" y="'+y+'" width="'+C+'" height="'+C+'" fill="none" stroke="'+INK+'" stroke-width="1" opacity="0.35"/>'; if (k < p.vals[i]) s += kObj(c, lab + k*C + C/2, y + C/2, 15); }
+    });
+    return svg(lab + top*C + 6, 16 + p.cats.length*(C + 8), s, 'Picture graph: '+p.cats.map(function(c, i){ return p.vals[i]+' '+c+'s'; }).join(', '));
+  };
+
   /* ---- question flow ---- */
   function label(spec){ var t = T(spec.sid); return (spec.placement ? 'Warm-up · ' : spec.review ? 'Review · ' : '') + t.name + ' · Level '+spec.level+' · '+(cur && cur.q && cur.q.code || t.levels[spec.level].code); }
   function ask(spec, q){
@@ -1745,13 +2349,15 @@ if (typeof module !== 'undefined') module.exports = Engine;
     $('qLabel').textContent = label(spec);
     var x = S.sessions[S.sessions.length-1];
     $('qCount').textContent = spec.placement ? 'Question '+(S.strands[spec.sid].placing.n+1)+' of 4 at this level' : (x ? 'Today: '+x.right+' right' : '');
-    stopVoice(); $('feedback').textContent = ''; $('helpBox').classList.add('hide'); $('helpBox').innerHTML = '';
+    stopVoice(); clearTimeout(flashTimer); $('feedback').textContent = ''; $('helpBox').classList.add('hide'); $('helpBox').innerHTML = '';
     $('nextBtn').classList.add('hide'); $('likeBtn').classList.add('hide');
     $('helpBtn').classList.toggle('hide', !!spec.placement);
     drawPrompt();
     if (spec.helpOpen && !spec.placement){ showHelp('Tip: ' + hint(q), false); }
     show('q');
+    if (E.gradeOf(spec.sid) === 'K') say(q.say || promptText(q), function(){ if (cur && cur.q === q && q.flash && flashArm) flashArm(); });
   }
+  function kSay(t){ if (cur && E.gradeOf(cur.spec.sid) === 'K') say(String(t).replace(/✓/g, '')); }
   function showHelp(html, isHTML){ var b = $('helpBox'); b.innerHTML = isHTML ? html : '<p>'+esc(html)+'</p>'; b.classList.remove('hide'); }
   function choiceButtons(){ return $('choices') ? Array.prototype.slice.call($('choices').children) : []; }
   function choose(i){
@@ -1783,6 +2389,7 @@ if (typeof module !== 'undefined') module.exports = Engine;
     cur.done = true;
     var ok = cur.tries === 0 && cur.clean;
     $('feedback').textContent = (ok ? 'Yes! ✓ ' : 'Yes ✓ You got it. ') + answerText(q);
+    kSay($('feedback').textContent);
     finish(ok, true);
   }
   function wrong(){
@@ -1793,11 +2400,13 @@ if (typeof module !== 'undefined') module.exports = Engine;
       E.noteHelp(S, q.sid, q.level, 'hint');
       $('feedback').textContent = 'Not yet. Here is a hint.';
       showHelp(hint(q), false); typed('');
+      kSay('Not yet. ' + hint(q));
     } else {
       E.noteHelp(S, q.sid, q.level, 'example');
       cur.done = true; cur.example = true;
       $('feedback').textContent = 'Let\'s work it out together.';
       showHelp('<h3>How to solve it</h3>' + explain(q), true);
+      kSay('Let\'s work it out together. ' + (q.steps || []).join(' '));
       if (q.kind === 'choice'){ var b = choiceButtons()[q.answer]; if (b){ b.classList.add('picked'); b.insertAdjacentHTML('afterbegin', '✓ '); } }
       else if (!(q.kind === 'sentence' && q.phase === 1)) typed(String(q.answer));
       finish(false, false);
@@ -1821,7 +2430,7 @@ if (typeof module !== 'undefined') module.exports = Engine;
   }
   function after(){
     var ev = cur.events || [], sid = cur.spec.sid, st = S.strands[sid], n = cur.spec.level;
-    if (ev.indexOf('allDone') >= 0) return moment('You climbed all of grade 2 math! ✓', 'Every trail is done. Grade 3 is the next climb.', {sid:sid});
+    if (ev.indexOf('allDone') >= 0) return E.gradeOf(sid) === 'K' ? moment('You climbed all of kindergarten math! ✓', 'Every trail is done. First grade is the next climb.', {sid:sid}) : moment('You climbed all of grade 2 math! ✓', 'Every trail is done. Grade 3 is the next climb.', {sid:sid});
     if (ev.indexOf('complete') >= 0) return moment('Trail done! ✓', 'You finished '+T(sid).name+' (TEKS '+sid+').'+newsText(ev), {sid:sid, go:"What's next", onGo:function(){ var nx = E.whatsNext(S); nx ? openTrail(nx) : home(); }});
     if (ev.indexOf('levelUp') >= 0){
       if (ev.indexOf('blocked') >= 0) return moment('Level up! ✓', 'You passed '+T(sid).name+' Level '+n+'. The next level here needs '+E.refName(E.blocker(S, sid))+' first.'+newsText(ev), {sid:sid, go:"What's next", onGo:function(){ var nx = E.whatsNext(S); nx ? openTrail(nx) : home(); }});
@@ -1841,6 +2450,7 @@ if (typeof module !== 'undefined') module.exports = Engine;
   function finishPlacementQ(ok){
     cur.done = true;
     $('feedback').textContent = ok ? 'Got it ✓' : 'OK, next one.';
+    kSay(ok ? 'Got it.' : 'OK, next one.');
     var sid = cur.spec.sid, r = E.placementAnswer(S, sid, ok); save();
     $('pad').classList.add('hide');
     setTimeout(function(){
@@ -1856,6 +2466,7 @@ if (typeof module !== 'undefined') module.exports = Engine;
     o = o || {};
     $('momentTitle').textContent = title; $('momentText').textContent = text;
     if (o.sid) drawLevels($('momentMap'), o.sid); else $('momentMap').innerHTML = '';
+    if (isK()) say(title.replace(/✓/g, '') + '. ' + text);
     $('momentGo').textContent = o.go || 'Keep going';
     $('momentStop').textContent = o.stop || 'Done for today';
     momentGo = o.onGo || function(){ openTrail(active); };
@@ -1904,7 +2515,7 @@ if (typeof module !== 'undefined') module.exports = Engine;
   var STATUS = {locked:'Not started', practicing:'Practicing', mastered:'Mastered', placed:'Skipped in warm-up', reopened:'Slipping: practicing again', waiting:'Waiting on another trail'};
   function parent(){
     var h = '<tr><th>TEKS</th><th>Skill</th><th>Status</th><th>Last 10 (first try)</th><th>Tries · review</th><th>Help used</th><th>Last practiced</th></tr>', pl = '';
-    E.ORDER.forEach(function(sid){
+    E.gradeOrder(S).forEach(function(sid){
       var st = S.strands[sid], t = T(sid);
       h += '<tr class="trailrow"><td colspan="7">'+esc(t.name)+' · TEKS '+sid+'</td></tr>';
       for (var i=1;i<t.levels.length;i++){
@@ -1923,14 +2534,17 @@ if (typeof module !== 'undefined') module.exports = Engine;
     var ago = S.lastSaved ? Math.floor((Date.now() - new Date(S.lastSaved+'T12:00'))/864e5) : null;
     $('savedLine').textContent = S.lastSaved ? 'Last saved: '+S.lastSaved+(ago > 7 ? '. Over a week ago: time to save again.' : '.') : 'Not saved yet.';
     var nl = '';
-    E.ORDER.forEach(function(sid){ var t = T(sid); for (var i=1;i<t.levels.length;i++){ var nd = t.levels[i].needs || []; if (nd.length) nl += '<li>'+esc(t.name+' Level '+i+' ('+t.levels[i].code+')')+' needs '+esc(nd.map(function(r){ var p = r.split(':'); return E.refName(r)+' ('+T(p[0]).levels[+p[1]].code+')'; }).join(' and '))+'.</li>'; } });
+    E.gradeOrder(S).forEach(function(sid){ var t = T(sid); for (var i=1;i<t.levels.length;i++){ var nd = t.levels[i].needs || []; if (nd.length) nl += '<li>'+esc(t.name+' Level '+i+' ('+t.levels[i].code+')')+' needs '+esc(nd.map(function(r){ var p = r.split(':'); return E.refName(r)+' ('+T(p[0]).levels[+p[1]].code+')'; }).join(' and '))+'.</li>'; } });
     $('needsList').innerHTML = nl;
     var qh = '';
-    E.ORDER.slice().sort(function(a, b){ return parseFloat(a.slice(2)) - parseFloat(b.slice(2)); }).forEach(function(sid){
+    E.gradeOrder(S).slice().sort(function(a, b){ return parseFloat(a.slice(2)) - parseFloat(b.slice(2)); }).forEach(function(sid){
       var tk = E.TEKS[sid]; qh += '<p class="quote">'+esc(tk.intro)+'</p>';
       Object.keys(tk.items).forEach(function(k){ qh += '<p class="quote"><b>'+k+'</b> '+esc(tk.items[k])+'</p>'; });
     });
     $('teksQuotes').innerHTML = qh;
+    $('teksSource').textContent = isK() ? E.TEKS_K_SOURCE : '19 TAC §111.4(b)(2)-(11), Mathematics, Grade 2, Adopted 2012. TEA grade 2 TEKS, revised June 2024, pages 8-9.';
+    $('grownUpList').innerHTML = isK() ? E.K_GROWNUP.map(function(x){ return '<li><b>'+x[0]+'</b> '+esc(x[1])+'</li>'; }).join('') : '';
+    $('grownUpCard').classList.toggle('hide', !isK());
     $('nameIn').value = localStorage.getItem(NAME) || '';
     applyRead(); $('loadMsg').textContent = ''; $('resetMsg').textContent = ''; armed = null;
     show('parent');
@@ -1963,7 +2577,9 @@ if (typeof module !== 'undefined') module.exports = Engine;
   $('resetBtn').onclick = function(){ twoTap('rs', 'Tap "Erase all progress" again to erase everything on this tablet. Save a backup first if you may want it.', function(){ S = E.newState(); save(); try { localStorage.removeItem(OLDKEY); } catch(e){} home(); }); };
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function(){});
-  window.MathClimb = {state:function(){ return S; }, question:function(){ return cur; }, preview:function(spec){ active = spec.sid; ask(spec); }};  // peeks for testing; preview shows a question without saving anything
+  window.MathClimb = {state:function(){ return S; }, question:function(){ return cur; }, preview:function(spec){ active = spec.sid; ask(spec); }, pic:function(p){ return pic(p); }};  // peeks for testing; preview shows a question without saving anything
+  var gq = (location.search.match(/[?&]grade=(K|2)(?:&|$)/) || [])[1];   // the Family Pad opens ?grade=K
+  if (gq) S.settings.grade = gq;
   save();
   home();
 })();
