@@ -244,6 +244,63 @@ input[type=text]{font:inherit;font-size:var(--s);padding:10px 14px;border:2px so
   </div>
 </section>
 
+<script id="fh-hub">
+/* FH-HUB START — Family Hub client, v1. Canonical copy: kids-learning/family-hub/site/hub.js.
+   Apps on harrislaking.github.io share one origin, so they share localStorage: the person picked on the
+   kids' page, the hub link and the send queue are the same in every app. Copy this block whole. */
+(function (root) {
+  var BUILT_IN = '';   // the Sheet's /exec link; set once King deploys (FH contract, CONTRACT.md)
+  var K = {url: 'fh.url', person: 'fh.person', queue: 'fh.queue', last: 'fh.last'};
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+  function q() { try { return JSON.parse(ls(K.queue) || '[]'); } catch (e) { return []; } }
+  (function () { var m = /[?&]hub=([^&]+)/.exec(root.location ? root.location.search : ''); if (m) ls(K.url, decodeURIComponent(m[1])); })();
+  var FH = {
+    url: function () { return ls(K.url) || BUILT_IN; },
+    person: function () { try { return JSON.parse(ls(K.person) || 'null'); } catch (e) { return null; } },   // {id, name}
+    setPerson: function (p) { ls(K.person, p ? JSON.stringify({id: p.id, name: p.name}) : null); },
+    last: function () { try { return JSON.parse(ls(K.last) || 'null'); } catch (e) { return null; } },   // last state seen (offline)
+    state: function () {
+      var u = FH.url(); if (!u) return Promise.reject(new Error('no hub link'));
+      return fetch(u + (u.indexOf('?') < 0 ? '?' : '&') + 'fh=state', {redirect: 'follow'}).then(function (r) { return r.json(); })
+        .then(function (s) { if (s && s.ok) ls(K.last, JSON.stringify(s)); return s; });
+    },
+    // Send now; resolves with the new state (or {ok:false,error}). Use for things a person waits on.
+    post: function (x) {
+      var u = FH.url(); if (!u) return Promise.reject(new Error('no hub link'));
+      x.fh = x.fh || x.action;
+      return fetch(u, {method: 'POST', redirect: 'follow', body: JSON.stringify(x)}).then(function (r) { return r.json(); })
+        .then(function (s) { if (s && s.ok && s.people) ls(K.last, JSON.stringify(s)); return s; });
+    },
+    // Queue a learning event and try to send. Survives offline; sent later from any app.
+    earn: function (app, ref) {
+      var p = FH.person(); if (!p) return false;
+      var list = q(); list.push({fh: 'learn', person: p.id, app: app, ref: String(ref).slice(0, 80), at: new Date().toISOString()});
+      ls(K.queue, JSON.stringify(list.slice(-100))); FH.flush(); return true;
+    },
+    flush: function () {
+      var list = q(); if (!list.length || !FH.url() || (root.navigator && root.navigator.onLine === false)) return Promise.resolve();
+      var x = list[0];
+      return FH.post(x).then(function (s) {
+        var rest = q().filter(function (y) { return !(y.at === x.at && y.ref === x.ref); }); ls(K.queue, JSON.stringify(rest));
+        if (rest.length) return FH.flush();
+      }, function () {});
+    },
+    coins: function () { var s = FH.last(), p = FH.person(); if (!s || !p) return null;
+      var me = (s.people || []).filter(function (o) { return o.id === p.id; })[0]; return me ? me.coins : null; },
+    // Spend: needs the network (the Sheet holds the balance). Resolves {ok, coins} or {ok:false, error}.
+    spend: function (app, coins, item) {
+      var p = FH.person(); if (!p) return Promise.resolve({ok: false, error: 'pick who you are on the Family Hub page'});
+      return FH.post({fh: 'spend', person: p.id, app: app, coins: coins, item: item}).then(function (s) {
+        var me = s.people ? s.people.filter(function (o) { return o.id === p.id; })[0] : null;
+        return {ok: !!s.ok, error: s.error, coins: me ? me.coins : null};
+      }, function () { return {ok: false, error: 'no connection'}; });
+    }
+  };
+  root.FH = FH;
+  if (root.addEventListener) root.addEventListener('online', function () { FH.flush(); });
+})(typeof window !== 'undefined' ? window : this);
+/* FH-HUB END */
+</script>
 <script id="engine">
 /* ===== ENGINE: no DOM in here, so a test can run it on its own. ===== */
 var Engine = (function(){
@@ -2415,12 +2472,33 @@ if (typeof module !== 'undefined') module.exports = Engine;
   function finish(ok, gotIt){
     var ev = E.record(S, cur.spec, ok, gotIt);
     var stop = E.sessionTick(S, ok);
+    var paid = hubEarn();
     save();
+    if (paid) hubToast();
     cur.events = ev; cur.stop = stop;
     $('pad').classList.add('hide');
     if (!gotIt){ $('likeBtn').classList.remove('hide'); $('nextBtn').classList.add('hide'); }
     else $('nextBtn').classList.remove('hide');
     $('helpBtn').classList.add('hide');
+  }
+  // Family Hub: coins for FINISHING a session (the 12 questions or 12 minutes the app already counts), never
+  // for the score. Once per session chunk ("Keep going" adds a new chunk). No person on this device: nothing.
+  function hubEarn(){
+    var fh = window.FH, x = S.sessions[S.sessions.length-1];
+    if (!fh || !fh.person() || !x) return false;
+    if (x.n < x.target && (x.mins || 0) < E.RULES.sessionMin) return false;
+    if (x.paid === x.target) return false;
+    x.paid = x.target;
+    return fh.earn('math-climb', 'session:' + x.day + ':' + x.start + ':' + x.target);
+  }
+  function hubToast(){
+    var t = $('fhToast');
+    if (!t){ t = document.createElement('div'); t.id = 'fhToast'; t.setAttribute('role', 'status');
+      t.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);-webkit-transform:translateX(-50%);background:#2E5E3A;color:#fff;font-size:22px;font-weight:bold;padding:12px 22px;border-radius:24px;z-index:99;pointer-events:none';
+      document.body.appendChild(t); }
+    var c = window.FH.last(), n = c && c.settings ? c.settings.learnCoins : 5;
+    t.textContent = '+' + n + ' coins \u2713'; t.style.display = 'block';
+    clearTimeout(hubToast.tm); hubToast.tm = setTimeout(function(){ t.style.display = 'none'; }, 3000);
   }
   function newsText(ev){
     var t = '';
